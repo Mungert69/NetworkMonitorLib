@@ -12,7 +12,6 @@ namespace NetworkMonitor.Objects.ServiceMessage
 
         private PingParams? _pingParams;
         private bool _isProcessorReady = false;
-        private bool _requestHostConfig = false;
         private bool _reset = false;
         private bool _totalReset = false;
         private string _appID = "";
@@ -28,7 +27,6 @@ namespace NetworkMonitor.Objects.ServiceMessage
         public List<MonitorPingInfo> SavedMonitorPingInfos { get => _savedMonitorPingInfos; set => _savedMonitorPingInfos = value; }
         public PingParams? PingParams { get => _pingParams; set => _pingParams = value; }
         public bool IsProcessorReady { get => _isProcessorReady; set => _isProcessorReady = value; }
-        public bool RequestHostConfig { get => _requestHostConfig; set => _requestHostConfig = value; }
         public bool Reset { get => _reset; set => _reset = value; }
         public bool TotalReset { get => _totalReset; set => _totalReset = value; }
         public string AppID { get => _appID; set => _appID = value; }
