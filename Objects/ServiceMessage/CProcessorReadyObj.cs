@@ -13,6 +13,8 @@ public sealed class CProcessorReadyObj
     public bool IsProcessorReady { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequestHostConfig { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public System.DateTimeOffset? OldestDateStartedUtc { get; set; }
     public int RabbitTopologyVersion { get; set; }
     public bool IsQuantumCapable { get; set; } = true;
     private string _pType = string.Empty;
