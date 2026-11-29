@@ -25,5 +25,7 @@ public sealed class ProcessorFirmwareStatusResult : IBackendSignedMessage
     public DateTimeOffset? SentAtUtc { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? StatusAtUtc { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Message { get; set; }
     public string BackendSignature { get; set; } = string.Empty;
 }

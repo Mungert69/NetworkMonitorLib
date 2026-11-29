@@ -10,5 +10,6 @@ public sealed class CProcessorFirmwareStatusObj
     public string AuthKey { get; set; } = string.Empty;
     public string RequestId { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty; // PendingConfirmation or Confirmed
+    public string Status { get; set; } = string.Empty; // PendingConfirmation, Confirmed or Failed
+    public string? Message { get; set; } // Short reason for Failed.
 }
