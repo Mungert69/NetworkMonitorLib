@@ -10,6 +10,8 @@ namespace NetworkMonitor.Objects.ServiceMessage
         private string _backendSignature = "";
 
 
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool ReplaceAllHosts { get; set; }
         public List<UpdateMonitorIP> MonitorIPs { get => _monitorIPs; set => _monitorIPs = value; }
         public string UserId { get => _userId; set => _userId = value; }
         public string AuthKey { get => _authKey; set => _authKey = value; }

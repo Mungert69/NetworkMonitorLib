@@ -26,6 +26,8 @@ namespace NetworkMonitor.Objects.ServiceMessage
         public List<MonitorIP> MonitorIPs { get => _monitorIPs; set => _monitorIPs = value; }
         public List<MonitorPingInfo> SavedMonitorPingInfos { get => _savedMonitorPingInfos; set => _savedMonitorPingInfos = value; }
         public PingParams? PingParams { get => _pingParams; set => _pingParams = value; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool RequestHostConfig { get; set; }
         public bool IsProcessorReady { get => _isProcessorReady; set => _isProcessorReady = value; }
         public bool Reset { get => _reset; set => _reset = value; }
         public bool TotalReset { get => _totalReset; set => _totalReset = value; }
