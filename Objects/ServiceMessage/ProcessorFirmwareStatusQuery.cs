@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace NetworkMonitor.Objects.ServiceMessage;
 
@@ -22,5 +23,7 @@ public sealed class ProcessorFirmwareStatusResult : IBackendSignedMessage
     public string? Version { get; set; }
     public string? Status { get; set; }
     public DateTimeOffset? SentAtUtc { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? StatusAtUtc { get; set; }
     public string BackendSignature { get; set; } = string.Empty;
 }
