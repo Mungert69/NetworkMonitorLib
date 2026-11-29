@@ -1,3 +1,4 @@
+using NetworkMonitor.Objects.ServiceMessage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,6 +85,7 @@ public static class MessageSecurityPolicyRegistry
         BackendHmac("paymentCheck", payloadFree: true),
         BackendHmac("paymentServiceReady"), BackendHmac("alertServiceReady"),
         BackendHmac("monitorServiceReady"), BackendHmac("monitorDataReady"),
+        BackendHmac(ProcessorFirmwareStatusQuery.Exchange), BackendHmac(ProcessorFirmwareStatusResult.Exchange),
         BackendHmac("dataService_agentflow"), BackendHmac("createIndex"),
         BackendHmac("createSnapshot"), BackendHmac("mlCheck"),
         BackendHmac("mlCheckHost"), BackendHmac("mlCheckLatestHosts", payloadFree: true),

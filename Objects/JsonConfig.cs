@@ -132,6 +132,8 @@ namespace NetworkMonitor.Objects
     [JsonSerializable(typeof(BackendControlCommand))]
     [JsonSerializable(typeof(ProcessorSignedCommand))]
     [JsonSerializable(typeof(ProcessorFirmwareUpdateRequest))]
+    [JsonSerializable(typeof(ProcessorFirmwareStatusQuery))]
+    [JsonSerializable(typeof(ProcessorFirmwareStatusResult))]
     [JsonSerializable(typeof(ProcessorDeleteRequest))]
     [JsonSerializable(typeof(ProcessorFirmwareUpdateCommand))]
     [JsonSerializable(typeof(ProcessorFirmwareHealthAck))]
