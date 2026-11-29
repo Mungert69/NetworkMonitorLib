@@ -47,6 +47,7 @@ public static class MessageSecurityPolicyRegistry
         MlDsaPrefix("cancelCommand"), MlDsaPrefix("getConnectSource"),
         MlDsaPrefix("getConnectList"), MlDsaPrefix("deleteConnect"),
         MlDsaPrefix("addConnect"), MlDsaPrefix("processorInit"),
+        MlDsaPrefix("processorHostConfig"),
         MlDsaPrefix("processorAuthKey"), MlDsaPrefix("processorFirmwareUpdate"),
         MlDsaPrefix("processorFirmwareHealthAck"),
 

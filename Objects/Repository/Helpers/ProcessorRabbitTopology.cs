@@ -22,6 +22,7 @@ namespace NetworkMonitor.Objects.Repository.Helpers
             "processorConnect",
             "removePingInfos",
             "processorInit",
+            "processorHostConfig",
             "processorFirmwareUpdate",
             "processorFirmwareHealthAck",
             "processorAlertFlag",
