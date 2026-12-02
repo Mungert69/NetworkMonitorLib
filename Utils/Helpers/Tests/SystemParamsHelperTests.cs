@@ -146,6 +146,27 @@ public class SystemParamsHelperTests
     }
 
     [Fact]
+    public void GetMLParams_AddsByokRoutingKeyFromHugLLM()
+    {
+        var helper = CreateHelper(new Dictionary<string, string?>
+        {
+            { "LlmRunnerRoutingKeys:TurboLLM", "execute.turbo" },
+            { "LlmRunnerRoutingKeys:HugLLM", "execute.hug" }
+        }, out var envPath);
+
+        try
+        {
+            var mlParams = helper.GetMLParams();
+
+            Assert.Equal("execute.hug", mlParams.LlmRunnerRoutingKeys["ByokLLM"]);
+        }
+        finally
+        {
+            File.Delete(envPath);
+        }
+    }
+
+    [Fact]
     public void GetMLParams_DisablesCpuUsageMonitorByDefault()
     {
         var helper = CreateHelper(null, out var envPath);

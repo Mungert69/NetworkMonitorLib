@@ -15,6 +15,8 @@ namespace NetworkMonitor.Objects
         private bool _isSingleSystem;
         private string _emailEncryptKey = "";
         private string _lLMEncryptKey = "";
+        private string _byokEncryptKey = "";
+        private bool _enableByok;
         private string? _systemUser = "";
         private string? _mailServer = "";
         private int _mailServerPort;
@@ -83,6 +85,8 @@ namespace NetworkMonitor.Objects
         public string RedisSecret { get => _redisSecret; set => _redisSecret = value; }
         public string RedisUrl { get => _redisUrl; set => _redisUrl = value; }
         public string LLMEncryptKey { get => _lLMEncryptKey; set => _lLMEncryptKey = value; }
+        public string ByokEncryptKey { get => _byokEncryptKey; set => _byokEncryptKey = value; }
+        public bool EnableByok { get => _enableByok; set => _enableByok = value; }
         public List<string> RapidApiKeys { get => _rapidApiKeys; set => _rapidApiKeys = value; }
         public string RabbitRoutingKey { get => _rabbitRoutingKey; set => _rabbitRoutingKey = value; }
         public string RabbitExchangeType { get => _rabbitExchangeType; set => _rabbitExchangeType = value; }
@@ -93,7 +97,7 @@ namespace NetworkMonitor.Objects
 
         public override string ToString()
         {
-            return $"SystemParams(SystemUrls={SystemUrls?.Count ?? 0}, ThisSystemUrl={ThisSystemUrl}, IsSingleSystem={IsSingleSystem}, SystemUser={SystemUser}, SystemEmail={SystemEmail}, MailServer={MailServer}, MailServerPort={MailServerPort}, MailServerUseSSL={MailServerUseSSL}, PublicIPAddress={PublicIPAddress}, DefaultRegion={DefaultRegion}, EnabledRegions={EnabledRegions?.Count ?? 0}, DataDir={DataDir}, RedisUrl={RedisUrl}, RabbitRoutingKey={RabbitRoutingKey}, RabbitExchangeType={RabbitExchangeType}, ServiceID={ServiceID}, UserFacingServiceId={UserFacingServiceId}, SendTrustPilot={SendTrustPilot}, SendReportsTimeSpan={SendReportsTimeSpan}, GivenAgentPort={GivenAgentPort}, Secrets=<redacted>)";
+            return $"SystemParams(SystemUrls={SystemUrls?.Count ?? 0}, ThisSystemUrl={ThisSystemUrl}, IsSingleSystem={IsSingleSystem}, SystemUser={SystemUser}, SystemEmail={SystemEmail}, MailServer={MailServer}, MailServerPort={MailServerPort}, MailServerUseSSL={MailServerUseSSL}, PublicIPAddress={PublicIPAddress}, DefaultRegion={DefaultRegion}, EnabledRegions={EnabledRegions?.Count ?? 0}, DataDir={DataDir}, RedisUrl={RedisUrl}, RabbitRoutingKey={RabbitRoutingKey}, RabbitExchangeType={RabbitExchangeType}, ServiceID={ServiceID}, UserFacingServiceId={UserFacingServiceId}, SendTrustPilot={SendTrustPilot}, SendReportsTimeSpan={SendReportsTimeSpan}, GivenAgentPort={GivenAgentPort}, EnableByok={EnableByok}, Secrets=<redacted>)";
         }
     }
 }

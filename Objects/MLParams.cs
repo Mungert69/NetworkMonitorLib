@@ -250,6 +250,40 @@ public class MLParams
         _vectorSearchMode = VectorSearchModeHelper.Parse(value);
     }
 
+    /// <summary>
+    /// Creates a copy of these parameters that can be modified for a single
+    /// session without affecting the shared configuration. Collection and
+    /// model-parameter members are copied so per-session overrides (for
+    /// example BYOK provider settings) cannot mutate global state.
+    /// </summary>
+    public MLParams Clone()
+    {
+        var clone = (MLParams)MemberwiseClone();
+        clone._openSearchIndexTimeoutSeconds = new Dictionary<string, int>(_openSearchIndexTimeoutSeconds ?? new(), StringComparer.OrdinalIgnoreCase);
+        clone._openSearchHybridIndices = new List<string>(_openSearchHybridIndices ?? new());
+        clone._llmRunnerRoutingKeys = new Dictionary<string, string>(_llmRunnerRoutingKeys ?? new(), StringComparer.Ordinal);
+        clone._simpleMonitorPromptByRunner = new Dictionary<string, bool>(_simpleMonitorPromptByRunner ?? new(), StringComparer.OrdinalIgnoreCase);
+        clone._primaryMonitorRoleByRunner = new Dictionary<string, string>(_primaryMonitorRoleByRunner ?? new(), StringComparer.OrdinalIgnoreCase);
+        clone._expertPromptProfileByToolsId = new Dictionary<string, string>(_expertPromptProfileByToolsId ?? new(), StringComparer.OrdinalIgnoreCase);
+        clone._expertExtraPromptByToolsId = new Dictionary<string, string>(_expertExtraPromptByToolsId ?? new(), StringComparer.OrdinalIgnoreCase);
+        clone._llmFunctionDic = new Dictionary<string, string>(_llmFunctionDic ?? new());
+        clone._llmAgentDic = new Dictionary<string, string>(_llmAgentDic ?? new());
+        clone.ModelParameters = new Dictionary<string, ModelParameterSet>(ModelParameters ?? new(), StringComparer.OrdinalIgnoreCase);
+        clone.ActiveModelParameters = ActiveModelParameters?.Clone() ?? new ResolvedModelParameters();
+        clone.SecondaryModelParameters = SecondaryModelParameters?.Clone() ?? new ResolvedModelParameters();
+        var remoteCache = RemoteCache ?? new RemoteCacheConfig();
+        clone.RemoteCache = new RemoteCacheConfig
+        {
+            Enabled = remoteCache.Enabled,
+            Type = remoteCache.Type,
+            BaseUrl = remoteCache.BaseUrl,
+            ApiKey = remoteCache.ApiKey,
+            TimeoutSeconds = remoteCache.TimeoutSeconds,
+            RetryAttempts = remoteCache.RetryAttempts
+        };
+        return clone;
+    }
+
     public override string ToString()
     {
         return $"MLParams(ModelSelection={ModelSelection}, PrimaryModelSelection={PrimaryModelSelection}, SecondaryModelSelection={SecondaryModelSelection}, LlmRunnerType={LlmRunnerType}, LlmProvider={LlmProvider}, LlmGptModel={LlmGptModel}, EmbeddingProvider={EmbeddingProvider}, EmbeddingModelDir={EmbeddingModelDir}, EmbeddingModelVecDim={EmbeddingModelVecDim}, OpenSearchUrl={OpenSearchUrl}, OpenSearchDefaultIndex={OpenSearchDefaultIndex}, OpenSearchUser={OpenSearchUser}, LlmThreads={LlmThreads}, MaxTokenLengthCap={MaxTokenLengthCap}, MinTokenLengthCap={MinTokenLengthCap}, PredictWindow={PredictWindow}, VectorSearchMode={VectorSearchModeStr}, Keys=<redacted>)";

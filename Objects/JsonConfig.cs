@@ -162,6 +162,7 @@ namespace NetworkMonitor.Objects
     [JsonSerializable(typeof(Dictionary<string, object>))]
     [JsonSerializable(typeof(MonitorDataInitObj))]
     [JsonSerializable(typeof(LLMServiceObj))]
+    [JsonSerializable(typeof(NetworkMonitor.Objects.Byok.ByokLlmConfig))]
     [JsonSerializable(typeof(FunctionState))]
     [JsonSerializable(typeof(ChatServiceInitObj))]
     [JsonSerializable(typeof(AlertServiceInitObj))]

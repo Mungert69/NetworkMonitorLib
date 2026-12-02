@@ -1,6 +1,8 @@
 
 using NetworkMonitor.Objects;
+using NetworkMonitor.Objects.Byok;
 using NetworkMonitor.Utils;
+using System.Text.Json.Serialization;
 namespace NetworkMonitor.Objects.ServiceMessage
 {
     public class LLMServiceObj : IBackendSignedMessage
@@ -129,6 +131,7 @@ namespace NetworkMonitor.Objects.ServiceMessage
         private bool isFuncAck;
         private bool isSystemLlm = false;
         private string? historyServiceId = null;
+        private ByokLlmConfig? byok = null;
 
         public string SessionId { get => sessionId; set => sessionId = value; }
         public string JsonFunction { get => jsonFunction; set => jsonFunction = value; }
@@ -183,6 +186,14 @@ namespace NetworkMonitor.Objects.ServiceMessage
         public string FunctionName { get => functionName; set => functionName = value; }
         public string TimeZone { get => timeZone; set => timeZone = value; }
         public string LLMRunnerType { get => llmRunnerType; set => llmRunnerType = value; }
+        /// <summary>
+        /// Per-session BYOK configuration. Deliberately not copied by <see cref="Copy"/>
+        /// so the encrypted key is only sent when a session is started and never
+        /// echoed back on subsequent messages. Omitted from the wire when null.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ByokLlmConfig? Byok { get => byok; set => byok = value; }
+        public void ClearByok() => byok = null;
         public int TokensUsed { get => tokensUsed; set => tokensUsed = value; }
         public bool IsUserLoggedIn { get => isUserLoggedIn; set => isUserLoggedIn = value; }
         public UserInfo UserInfo { get => userInfo; set => userInfo = value; }

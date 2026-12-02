@@ -1,4 +1,5 @@
 using NetworkMonitor.Objects;
+using NetworkMonitor.Objects.Byok;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
@@ -171,6 +172,8 @@ namespace NetworkMonitor.Utils.Helpers
             systemParams.SystemPassword = GetConfigHelper.GetConfigValue(_logger, _config, "SystemPassword", "Missing");
             systemParams.EmailEncryptKey = ResolveEncryptionKey("EmailEncryptKey", "Crypto:Email");
             systemParams.LLMEncryptKey = ResolveEncryptionKey("LLMEncryptKey", "Crypto:LLM");
+            systemParams.ByokEncryptKey = ResolveEncryptionKey("ByokEncryptKey", "Crypto:Byok");
+            systemParams.EnableByok = _config.GetValue<bool?>("EnableByok") ?? false;
             systemParams.OpenAIPluginServiceKey = GetConfigHelper.GetConfigValue(_logger, _config, "OpenAIPluginServiceKey", "Missing");
             systemParams.RapidApiKeys = GetConfigHelper.GetSection(_config, _logger, "RapidApiKeys").Get<List<string>>() ?? new List<string>();
             systemParams.ServiceAuthKey = GetConfigHelper.GetConfigValue(_logger, _config, "ServiceAuthKey");
@@ -458,8 +461,21 @@ namespace NetworkMonitor.Utils.Helpers
                 {
                     { "TurboLLM", "execute.api" },
                     { "HugLLM",   "execute.api" },
+                    { "ByokLLM",  "execute.api" },
                     { "TestLLM",  "execute.local" }
                 };
+            // Older deployments have an explicit routing map without BYOK. Route
+            // BYOK like HugLLM (both use the OpenAI-compatible API worker) instead
+            // of silently falling back to a fanout.
+            if (mlParams.LlmRunnerRoutingKeys != null &&
+                !mlParams.LlmRunnerRoutingKeys.Keys.Any(key =>
+                    string.Equals(key, ByokProviderCatalog.ByokRunnerType, StringComparison.OrdinalIgnoreCase)))
+            {
+                mlParams.LlmRunnerRoutingKeys[ByokProviderCatalog.ByokRunnerType] =
+                    mlParams.LlmRunnerRoutingKeys.TryGetValue("HugLLM", out var hugRoutingKey)
+                        ? hugRoutingKey
+                        : "execute.api";
+            }
             var simpleMonitorPromptByRunner = _config.GetSection("SimpleMonitorPromptByRunner")
                 .Get<Dictionary<string, bool>>();
             mlParams.SimpleMonitorPromptByRunner = simpleMonitorPromptByRunner == null
