@@ -165,7 +165,7 @@ fi
 if [ "$BUILD_MODE" != "no-android" ]; then
     # Copy files to QuantumSecure
     log "Copying files to QuantumSecure"
-    cp ~/code/NetworkMonitorLib/bin/Release/net10.0-android/android/publish/* ~/code/QuantumSecure/Resources/Raw/dlls >> $LOG_FILE 2>&1
+    cp "$ANDROID_PUBLISH"/* ~/code/QuantumSecure/Resources/Raw/dlls >> $LOG_FILE 2>&1
     # Guard chmod when folder is briefly empty
     shopt -s nullglob; chmod 755 ~/code/QuantumSecure/Resources/Raw/dlls/*; shopt -u nullglob
     if [ $? -ne 0 ]; then
@@ -185,7 +185,7 @@ if [ "$BUILD_MODE" != "no-android" ]; then
 
     # Copy files to NetworkMonitorAgent
     log "Copying files to NetworkMonitorAgent"
-    cp ~/code/NetworkMonitorLib/bin/Release/net10.0-android/android/publish/* ~/code/NetworkMonitorAgent/Resources/Raw/dlls >> $LOG_FILE 2>&1
+    cp "$ANDROID_PUBLISH"/* ~/code/NetworkMonitorAgent/Resources/Raw/dlls >> $LOG_FILE 2>&1
     # Guard chmod when folder is briefly empty
     shopt -s nullglob; chmod 755 ~/code/NetworkMonitorAgent/Resources/Raw/dlls/*; shopt -u nullglob
     if [ $? -ne 0 ]; then
