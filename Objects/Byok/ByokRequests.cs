@@ -27,6 +27,11 @@ public class ByokConfigView
     public int MaxResponseTokens { get; set; }
     public int ConfigVersion { get; set; }
     public bool IsEnabled { get; set; }
+    /// <summary>
+    /// True when the config was successfully validated and saved through the
+    /// BYOK setup flow, so it is safe to use as the default chat runner.
+    /// </summary>
+    public bool IsUsable { get; set; }
     public DateTime UpdatedUtc { get; set; }
     public DateTime? LastValidatedUtc { get; set; }
     public string? LastValidationError { get; set; }
