@@ -9,8 +9,8 @@ public class ByokProviderView
     public string Label { get; set; } = "";
     public string DefaultModel { get; set; } = "";
     public bool RequiresApiKey { get; set; }
-    public bool IsLocal { get; set; }
     public string DocsUrl { get; set; } = "";
+    public string ChatCompletionsUrl { get; set; } = "";
     public bool SupportsStructuredTools { get; set; }
 }
 

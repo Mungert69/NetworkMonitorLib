@@ -14,7 +14,6 @@ public sealed record ByokProviderDefinition(
     string ChatCompletionsUrl,
     string DefaultModel,
     bool RequiresApiKey,
-    bool IsLocal,
     string DocsUrl,
     bool SupportsStructuredTools = true);
 
@@ -30,7 +29,6 @@ public static class ByokProviderCatalog
             "https://api.openai.com/v1/chat/completions",
             "gpt-4o-mini",
             true,
-            false,
             "https://platform.openai.com/api-keys"),
         new(
             "openrouter",
@@ -38,15 +36,20 @@ public static class ByokProviderCatalog
             "https://openrouter.ai/api/v1/chat/completions",
             "openai/gpt-4o-mini",
             true,
-            false,
             "https://openrouter.ai/keys"),
+        new(
+            "novita",
+            "Novita AI",
+            "https://api.novita.ai/openai/v1/chat/completions",
+            "inclusionai/ling-3.0-flash-vl",
+            true,
+            "https://novita.ai/settings/key-management"),
         new(
             "groq",
             "Groq",
             "https://api.groq.com/openai/v1/chat/completions",
             "llama-3.3-70b-versatile",
             true,
-            false,
             "https://console.groq.com/keys"),
         new(
             "deepseek",
@@ -54,7 +57,6 @@ public static class ByokProviderCatalog
             "https://api.deepseek.com/v1/chat/completions",
             "deepseek-chat",
             true,
-            false,
             "https://platform.deepseek.com/api_keys"),
         new(
             "mistral",
@@ -62,7 +64,6 @@ public static class ByokProviderCatalog
             "https://api.mistral.ai/v1/chat/completions",
             "mistral-large-latest",
             true,
-            false,
             "https://console.mistral.ai/api-keys"),
         new(
             "together",
@@ -70,7 +71,6 @@ public static class ByokProviderCatalog
             "https://api.together.xyz/v1/chat/completions",
             "meta-llama/Llama-3.3-70B-Instruct-Turbo",
             true,
-            false,
             "https://api.together.ai/settings/api-keys"),
         new(
             "xai",
@@ -78,7 +78,6 @@ public static class ByokProviderCatalog
             "https://api.x.ai/v1/chat/completions",
             "grok-2-latest",
             true,
-            false,
             "https://console.x.ai/"),
         new(
             "google",
@@ -86,24 +85,7 @@ public static class ByokProviderCatalog
             "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
             "gemini-2.0-flash",
             true,
-            false,
             "https://aistudio.google.com/app/apikey"),
-        new(
-            "ollama",
-            "Ollama (local)",
-            "http://localhost:11434/v1/chat/completions",
-            "llama3.1",
-            false,
-            true,
-            "https://ollama.com/"),
-        new(
-            "lmstudio",
-            "LM Studio (local)",
-            "http://localhost:1234/v1/chat/completions",
-            "local-model",
-            false,
-            true,
-            "https://lmstudio.ai/"),
     };
 
     private static readonly IReadOnlyDictionary<string, ByokProviderDefinition> ById =
