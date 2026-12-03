@@ -92,6 +92,7 @@ namespace NetworkMonitor.Objects.ServiceMessage
             JsonToolsBuilderSpec = other.JsonToolsBuilderSpec;
             Timeout = other.Timeout;
             HistoryServiceId = other.HistoryServiceId;
+            historyFromSessionId = other.historyFromSessionId;
 
         }
         private string messageID = "";
@@ -131,6 +132,7 @@ namespace NetworkMonitor.Objects.ServiceMessage
         private bool isFuncAck;
         private bool isSystemLlm = false;
         private string? historyServiceId = null;
+        private string historyFromSessionId = "";
         private ByokLlmConfig? byok = null;
 
         public string SessionId { get => sessionId; set => sessionId = value; }
@@ -311,6 +313,12 @@ namespace NetworkMonitor.Objects.ServiceMessage
         public string SwapFunctionName { get => swapFunctionName; set => swapFunctionName = value; }
         public int? Timeout { get => timeout; set => timeout = value; }
         public string? HistoryServiceId { get => historyServiceId; set => historyServiceId = value; }
+        /// <summary>
+        /// Runner-scoped session whose transcript should be copied into this
+        /// newly started runner-scoped session. Set only when the user switches
+        /// runners; empty for normal starts and reconnects.
+        /// </summary>
+        public string HistoryFromSessionId { get => historyFromSessionId; set => historyFromSessionId = value; }
 
         public void PopMessageID()
         {
