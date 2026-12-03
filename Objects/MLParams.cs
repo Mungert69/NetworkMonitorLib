@@ -29,7 +29,6 @@ public class MLParams
     private string _llmReversePrompt = "";
     private string _llmPromptMode = "-if -sp";
     private bool _noNShot = false;
-    private string _llmTemp = "0.0";
     private int _hfRetryMaxAttempts = 3;
     private int _hfRetryDelaySeconds = 10;
     private int _hfRequestTimeoutSeconds = 120;
@@ -42,8 +41,7 @@ public class MLParams
     private string _llmRunnerType = "TurboLLM";
     private bool _llmNoInitMessage = false;
     private bool _llmNoThink = false;
-    private string _llmThinking = "";
-    private string _llmOpenAIThinking = "none";
+    private string _llmReasoningEffort = LlmReasoningEfforts.Auto;
     private bool _startThisTestLLM = true;
     private string _llmGptModel = "gpt-4o-mini";
     private string _llmHFModelID = "";
@@ -91,8 +89,8 @@ public class MLParams
 
     private string _embeddingApiModel;
     private string _embeddingApiUrl;
-    private float _llmTemperature = 0.2f;
-    private float _llmTopP = 1.0f;
+    private double? _llmTemperature;
+    private double? _llmTopP;
 
     private decimal _promptCacheDiscountFraction;
     private decimal _completionCostMultiplier;
@@ -145,7 +143,6 @@ public class MLParams
     public bool LlmNoInitMessage { get => _llmNoInitMessage; set => _llmNoInitMessage = value; }
     public bool LlmReportProcess { get => _llmReportProcess; set => _llmReportProcess = value; }
     public string LlmRunnerType { get => _llmRunnerType; set => _llmRunnerType = value; }
-    public string LlmTemp { get => _llmTemp; set => _llmTemp = value; }
     public bool XmlFunctionParsing { get => _xmlFunctionParsing; set => _xmlFunctionParsing = value; }
     public string LlmHFModelID { get => _llmHFModelID; set => _llmHFModelID = value; }
     public string LlmHFKey { get => _llmHFKey; set => _llmHFKey = value; }
@@ -185,8 +182,12 @@ public class MLParams
     public string DataRepoId { get => _dataRepoId; set => _dataRepoId = value; }
     public string HFToken { get => _hFToken; set => _hFToken = value; }
     public bool LlmNoThink { get => _llmNoThink; set => _llmNoThink = value; }
-    public string LlmThinking { get => _llmThinking; set => _llmThinking = value; }
-    public string LlmOpenAIThinking { get => _llmOpenAIThinking; set => _llmOpenAIThinking = value; }
+    /// <summary>
+    /// Logical reasoning level shared by every runner: auto, none, low, medium,
+    /// high, xhigh or max. The provider adapter maps it to the wire format the
+    /// selected provider/model actually accepts.
+    /// </summary>
+    public string LlmReasoningEffort { get => _llmReasoningEffort; set => _llmReasoningEffort = LlmReasoningEfforts.Normalize(value); }
     public Dictionary<string, string> LlmRunnerRoutingKeys { get => _llmRunnerRoutingKeys; set => _llmRunnerRoutingKeys = value; }
     public Dictionary<string, bool> SimpleMonitorPromptByRunner { get => _simpleMonitorPromptByRunner; set => _simpleMonitorPromptByRunner = value ?? new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase); }
     public string PrimaryMonitorRole { get => _primaryMonitorRole; set => _primaryMonitorRole = value ?? ""; }
@@ -226,8 +227,16 @@ public class MLParams
     public string LlmProvider { get => _llmProvider; set => _llmProvider = value; }
     public int LlmToolCallIdLength { get => _llmToolCallIdLength; set => _llmToolCallIdLength = value; }
     public string LlmToolCallIdPrefix { get => _llmToolCallIdPrefix; set => _llmToolCallIdPrefix = value; }
-    public global::System.Single LlmTemperature { get => _llmTemperature; set => _llmTemperature = value; }
-    public global::System.Single LlmTopP { get => _llmTopP; set => _llmTopP = value; }
+    /// <summary>
+    /// Optional sampling temperature. Null means "omit the field and use the
+    /// provider/model default".
+    /// </summary>
+    public double? LlmTemperature { get => _llmTemperature; set => _llmTemperature = value; }
+    /// <summary>
+    /// Optional nucleus sampling value. Null means "omit the field and use the
+    /// provider/model default".
+    /// </summary>
+    public double? LlmTopP { get => _llmTopP; set => _llmTopP = value; }
     public string LlmSpaceModelID { get => _llmSpaceModelID; set => _llmSpaceModelID = value; }
     public global::System.Decimal PromptCacheDiscountFraction { get => _promptCacheDiscountFraction; set => _promptCacheDiscountFraction = value; }
     public global::System.Decimal CompletionCostMultiplier { get => _completionCostMultiplier; set => _completionCostMultiplier = value; }

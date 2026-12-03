@@ -29,6 +29,9 @@ public class ByokProviderCatalogTests
         Assert.Equal("claude-sonnet-5-5", provider.DefaultModel);
         Assert.True(provider.RequiresApiKey);
         Assert.True(provider.SupportsStructuredTools);
+        Assert.False(provider.SupportsReasoningEffort);
+        Assert.False(provider.SupportsTemperature);
+        Assert.False(provider.SupportsTopP);
     }
 
     [Fact]

@@ -119,8 +119,9 @@ public class SystemParamsHelperTests
             { "PredictWindow", "123" },
             { "SpikeDetectionThreshold", "7" },
             { "ChangeConfidence", "55" },
-            { "LlmThinking", "low" },
-            { "LlmOpenAIThinking", "none" },
+            { "LlmReasoningEffort", "low" },
+            { "LlmTemperature", "0.35" },
+            { "LlmTopP", "0.9" },
             { "CpuUsageMonitorEnabled", "true" },
             { "CpuUsageMonitorSampleIntervalSeconds", "3" },
             { "LlmRunnerRoutingKeys:TurboLLM", "execute.mock" }
@@ -133,8 +134,9 @@ public class SystemParamsHelperTests
             Assert.Equal(123, mlParams.PredictWindow);
             Assert.Equal(7, mlParams.SpikeDetectionThreshold);
             Assert.Equal(55, mlParams.ChangeConfidence);
-            Assert.Equal("low", mlParams.LlmThinking);
-            Assert.Equal("none", mlParams.LlmOpenAIThinking);
+            Assert.Equal("low", mlParams.LlmReasoningEffort);
+            Assert.Equal(0.35, mlParams.LlmTemperature);
+            Assert.Equal(0.9, mlParams.LlmTopP);
             Assert.Equal("execute.mock", mlParams.LlmRunnerRoutingKeys["TurboLLM"]);
             Assert.True(mlParams.CpuUsageMonitorEnabled);
             Assert.Equal(3, mlParams.CpuUsageMonitorSampleIntervalSeconds);

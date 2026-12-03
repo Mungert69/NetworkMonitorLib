@@ -14,9 +14,12 @@ public class ByokTransportTests
         var byok = new ByokLlmConfig
         {
             Provider = "openai",
-            Model = "gpt-4o-mini",
+            Model = "gpt-6-luna",
             ChatCompletionsUrl = "https://api.openai.com/v1/chat/completions",
             EncryptedApiKey = "ciphertext-value",
+            ReasoningEffort = "high",
+            Temperature = 0.4,
+            TopP = 0.8,
             ConfigVersion = 3
         };
         var message = new LLMServiceObj
@@ -47,6 +50,9 @@ public class ByokTransportTests
         Assert.NotNull(roundTrip);
         Assert.NotNull(roundTrip!.Byok);
         Assert.Equal("ciphertext-value", roundTrip.Byok!.EncryptedApiKey);
+        Assert.Equal("high", roundTrip.Byok.ReasoningEffort);
+        Assert.Equal(0.4, roundTrip.Byok.Temperature);
+        Assert.Equal(0.8, roundTrip.Byok.TopP);
         Assert.Equal(3, roundTrip.Byok.ConfigVersion);
     }
 

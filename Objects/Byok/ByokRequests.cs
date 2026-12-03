@@ -12,6 +12,9 @@ public class ByokProviderView
     public string DocsUrl { get; set; } = "";
     public string ChatCompletionsUrl { get; set; } = "";
     public bool SupportsStructuredTools { get; set; }
+    public bool SupportsReasoningEffort { get; set; }
+    public bool SupportsTemperature { get; set; }
+    public bool SupportsTopP { get; set; }
 }
 
 /// <summary>Sanitized BYOK configuration returned to the browser.</summary>
@@ -23,6 +26,9 @@ public class ByokConfigView
     public string KeyLast4 { get; set; } = "";
     public bool SupportsFunctionCalling { get; set; }
     public bool UseToolRoleForFunctionResponses { get; set; }
+    public string ReasoningEffort { get; set; } = LlmReasoningEfforts.Auto;
+    public double? Temperature { get; set; }
+    public double? TopP { get; set; }
     public int MaxContextTokens { get; set; }
     public int MaxResponseTokens { get; set; }
     public int ConfigVersion { get; set; }
@@ -45,11 +51,14 @@ public class ByokConfigRequest
     public string? ApiKey { get; set; }
     public bool SupportsFunctionCalling { get; set; } = true;
     public bool UseToolRoleForFunctionResponses { get; set; } = true;
+    public string ReasoningEffort { get; set; } = LlmReasoningEfforts.Auto;
+    public double? Temperature { get; set; }
+    public double? TopP { get; set; }
     public int MaxContextTokens { get; set; } = 32000;
     public int MaxResponseTokens { get; set; } = 4000;
 
     public override string ToString()
     {
-        return $"ByokConfigRequest(Provider={Provider}, Model={Model}, SupportsFunctionCalling={SupportsFunctionCalling}, UseToolRoleForFunctionResponses={UseToolRoleForFunctionResponses}, MaxContextTokens={MaxContextTokens}, MaxResponseTokens={MaxResponseTokens}, ApiKey=<redacted>)";
+        return $"ByokConfigRequest(Provider={Provider}, Model={Model}, ReasoningEffort={ReasoningEffort}, Temperature={Temperature}, TopP={TopP}, SupportsFunctionCalling={SupportsFunctionCalling}, UseToolRoleForFunctionResponses={UseToolRoleForFunctionResponses}, MaxContextTokens={MaxContextTokens}, MaxResponseTokens={MaxResponseTokens}, ApiKey=<redacted>)";
     }
 }

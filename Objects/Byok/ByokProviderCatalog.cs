@@ -15,7 +15,10 @@ public sealed record ByokProviderDefinition(
     string DefaultModel,
     bool RequiresApiKey,
     string DocsUrl,
-    bool SupportsStructuredTools = true);
+    bool SupportsStructuredTools = true,
+    bool SupportsReasoningEffort = true,
+    bool SupportsTemperature = true,
+    bool SupportsTopP = true);
 
 public static class ByokProviderCatalog
 {
@@ -36,7 +39,10 @@ public static class ByokProviderCatalog
             "https://api.anthropic.com/v1/chat/completions",
             "claude-sonnet-5-5",
             true,
-            "https://platform.claude.com/settings/keys"),
+            "https://platform.claude.com/settings/keys",
+            SupportsReasoningEffort: false,
+            SupportsTemperature: false,
+            SupportsTopP: false),
         new(
             "openrouter",
             "OpenRouter",

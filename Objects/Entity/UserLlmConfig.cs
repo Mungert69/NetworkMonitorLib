@@ -36,6 +36,15 @@ public class UserLlmConfig
 
     public bool UseToolRoleForFunctionResponses { get; set; } = true;
 
+    [MaxLength(20)]
+    public string ReasoningEffort { get; set; } = LlmReasoningEfforts.Auto;
+
+    /// <summary>Null means "use the provider/model default".</summary>
+    public double? Temperature { get; set; }
+
+    /// <summary>Null means "use the provider/model default".</summary>
+    public double? TopP { get; set; }
+
     public int MaxContextTokens { get; set; } = 32000;
 
     public int MaxResponseTokens { get; set; } = 4000;

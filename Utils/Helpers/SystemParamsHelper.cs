@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Security.Principal;
 using System.Runtime.InteropServices;
 using System.Net.Http;
@@ -506,7 +507,9 @@ namespace NetworkMonitor.Utils.Helpers
             mlParams.MaxFunctionCallsInARow = int.TryParse(_config["MaxFunctionCallsInARow"], out int maxFuncCalls) ? maxFuncCalls : 10;
             mlParams.CompletionCostMultiplier = decimal.TryParse(_config["CompletionCostMultiplier"], out var k) ? k : 8.00m;
             mlParams.DefaultAgentLocation = _config.GetValue<string>("DefaultAgentLocation") ?? "Scanner - EU";
-            mlParams.LlmTemp = _config.GetValue<string>("LlmTemp") ?? "0.1";
+            mlParams.LlmReasoningEffort = LlmReasoningEfforts.Normalize(_config.GetValue<string>("LlmReasoningEffort"));
+            mlParams.LlmTemperature = ParseNullableDouble(_config.GetValue<string>("LlmTemperature"));
+            mlParams.LlmTopP = ParseNullableDouble(_config.GetValue<string>("LlmTopP"));
             mlParams.HfRetryMaxAttempts = int.TryParse(_config["HfRetryMaxAttempts"], out int hfRetryMaxAttempts) ? hfRetryMaxAttempts : 3;
             mlParams.HfRetryDelaySeconds = int.TryParse(_config["HfRetryDelaySeconds"], out int hfRetryDelaySeconds) ? hfRetryDelaySeconds : 10;
             mlParams.HfRequestTimeoutSeconds = int.TryParse(_config["HfRequestTimeoutSeconds"], out int hfRequestTimeoutSeconds) ? hfRequestTimeoutSeconds : 120;
@@ -522,8 +525,6 @@ namespace NetworkMonitor.Utils.Helpers
             mlParams.LlmHfSupportsFunctionCalling = _config.GetValue<bool?>("LlmHfSupportsFunctionCalling") ?? true;
             mlParams.LlmUseToolRoleForFunctionResponses = _config.GetValue<bool?>("LlmUseToolRoleForFunctionResponses") ?? true;
             mlParams.LlmNoThink = _config.GetValue<bool?>("LlmNoThink") ?? false;
-            mlParams.LlmThinking = _config.GetValue<string>("LlmThinking") ?? "";
-            mlParams.LlmOpenAIThinking = _config.GetValue<string>("LlmOpenAIThinking") ?? "none";
             mlParams.LlmPromptTokens = int.TryParse(_config["LlmPromptTokens"], out int llmPromptTokens) ? llmPromptTokens : 28000;
             mlParams.LlmGptModel = _config.GetValue<string>("LlmGptModel") ?? "gpt-4.1-mini";
             mlParams.GptModelVersion = _config.GetValue<string>("GptModelVersion") ?? "gpt";
@@ -597,6 +598,22 @@ namespace NetworkMonitor.Utils.Helpers
 #pragma warning restore IL2026
             return mlParams;
 
+        }
+
+        private static double? ParseNullableDouble(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            return double.TryParse(
+                value.Trim(),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var parsed)
+                ? parsed
+                : null;
         }
 
         private static void ApplyTimesFmSettings(TimesFmSettingsConfig source, TimesFmResolvedSettings target)
