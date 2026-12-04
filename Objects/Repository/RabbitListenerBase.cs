@@ -594,9 +594,16 @@ namespace NetworkMonitor.Objects.Repository
                 {
                     if (cloudEvent.data is JsonElement jsonElement && jsonElement.ValueKind == JsonValueKind.Object)
                     {
+                        // Keep the exact lexical JSON: signature verification uses
+                        // these bytes rather than reserializing the typed object.
+                        var rawDataJson = jsonElement.GetRawText();
                         result = JsonSerializer.Deserialize(
-                            jsonElement.GetRawText(), typeof(T), SourceGenerationContext.Default)
+                            rawDataJson, typeof(T), SourceGenerationContext.Default)
                             as T;
+                        if (result is IRawSignedMessage rawSignedMessage)
+                        {
+                            rawSignedMessage.RawSignedDataJson = rawDataJson;
+                        }
                     }
                     else
                     {

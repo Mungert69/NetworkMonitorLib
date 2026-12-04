@@ -2,7 +2,7 @@
 
 namespace NetworkMonitor.Objects.ServiceMessage
 {
-    public class ProcessorInitObj : IBackendSignedMessage
+    public class ProcessorInitObj : IBackendSignedMessage, IRawSignedMessage
 
     {
         public ProcessorInitObj() { }
@@ -37,6 +37,10 @@ namespace NetworkMonitor.Objects.ServiceMessage
         public string AuthKey { get => _authKey; set => _authKey = value; }
         public string AuthKeySignature { get => _authKeySignature; set => _authKeySignature = value; }
         public string BackendSignature { get => _backendSignature; set => _backendSignature = value; }
+
+        /// <summary>Exact received <c>data</c> JSON, used for signature verification.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? RawSignedDataJson { get; set; }
         public string RabbitHostName { get => _rabbitHostName; set => _rabbitHostName = value; }
         public int RabbitPort { get => _rabbitPort; set => _rabbitPort = value; }
         public int RabbitTopologyVersion { get => _rabbitTopologyVersion; set => _rabbitTopologyVersion = value; }

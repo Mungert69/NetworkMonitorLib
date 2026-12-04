@@ -3,7 +3,7 @@ using NetworkMonitor.Utils;
 
 namespace NetworkMonitor.Objects.ServiceMessage;
 
-public class ProcessorScanDataObj : IBackendSignedMessage
+public class ProcessorScanDataObj : IBackendSignedMessage, IRawSignedMessage
 {
     private bool _useDefaultEndpoint;
     private string _defaultEndpoint = "";
@@ -60,6 +60,10 @@ public class ProcessorScanDataObj : IBackendSignedMessage
     public int RawDataLength { get => _rawDataLength; set => _rawDataLength = value; }
     public string RawDataSha256 { get => _rawDataSha256; set => _rawDataSha256 = value ?? ""; }
     public string BackendSignature { get => _backendSignature; set => _backendSignature = value ?? ""; }
+
+    /// <summary>Exact received <c>data</c> JSON, used for signature verification.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? RawSignedDataJson { get; set; }
 
     public ProcessorScanDataObj()
     {
