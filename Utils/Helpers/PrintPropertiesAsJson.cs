@@ -82,7 +82,7 @@ public class PrintPropertiesAsJson
             success = resultObj?.Success ?? false
         });
     }
-    public static string PrintUserInfoPropertiesWithDate(UserInfo user, bool isUserLoggedIn, string currentTime, bool detail)
+    public static string PrintUserInfoPropertiesWithDate(UserInfo user, bool isUserLoggedIn, string currentTime, bool detail, bool includeAccountTokenInfo = true)
     {
         StringBuilder output = new StringBuilder();
 
@@ -101,8 +101,12 @@ public class PrintPropertiesAsJson
             output.Append("\"email_verified\" : \"").Append(user.Email_verified.ToString().ToLowerInvariant()).Append("\", ");
             output.Append("\"disabled_email_alerts\" : ").Append(user.DisableEmail.ToString().ToLowerInvariant()).Append(", ");
             output.Append("\"host_limit\" : ").Append(user.HostLimit).Append(", ");
-            output.Append("\"turbo_llm_tokens\" : ").Append(user.TokensUsed).Append(", ");
-
+            if (includeAccountTokenInfo)
+            {
+                // TokensUsed is actually remaining tokens and can go negative
+                // after overspend. Never present a negative balance.
+                output.Append("\"turbo_llm_tokens\" : ").Append(Math.Max(0, user.TokensUsed)).Append(", ");
+            }
         }
         if (output.Length >= 2 && output.ToString(output.Length - 2, 2) == ", ")
         {
@@ -112,10 +116,10 @@ public class PrintPropertiesAsJson
         return output.ToString();
 
     }
-    public static string PrintUserInfoProperties(UserInfo user, bool isUserLoggedIn, TimeZoneInfo clientTimeZone, bool detail)
+    public static string PrintUserInfoProperties(UserInfo user, bool isUserLoggedIn, TimeZoneInfo clientTimeZone, bool detail, bool includeAccountTokenInfo = true)
     {
         var currentTime = StringUtils.GetFormattedDateTime(DateTime.UtcNow, clientTimeZone);
-        return PrintUserInfoPropertiesWithDate(user, isUserLoggedIn, currentTime, detail);
+        return PrintUserInfoPropertiesWithDate(user, isUserLoggedIn, currentTime, detail, includeAccountTokenInfo);
     }
 
     public static string PrintMonitorPingInfoDateRangeProperties(MonitorPingInfo monitorPingInfo, TimeZoneInfo clientTimeZone)
