@@ -13,12 +13,12 @@ namespace NetworkMonitor.Objects
 
         // Default
         public const int DefaultHosts = 5;
-        public const int DefaultMaxTokens = 200_000;
+        public const int DefaultMaxTokens = 100_000;
         public const int DefaultDailyTokens = 10_000;
         public const int DefaultContext = 24_000;
         // Free
         public const int FreeHosts = 10;
-        public const int FreeMaxTokens = 250_000;
+        public const int FreeMaxTokens = 200_000;
         public const int FreeDailyTokens = 25_000;
         public const int FreeContext = 24_000;
 
