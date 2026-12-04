@@ -18,6 +18,7 @@ public interface IGenericEmailObj
     string HeaderImageFile { get; set; }
     string HeaderImageUrl { get; set; }
     string HeaderImageAlt { get; set; }
+    string TemplateName { get; set; }
 
     string ExtraMessage { get; set; }
     UserInfo UserInfo { get; set; }
@@ -35,6 +36,7 @@ public class GenericEmailObj : IGenericEmailObj, IBackendSignedMessage
     public string HeaderImageFile { get; set; } = "logo.jpg";
     public string HeaderImageUrl { get; set; } = $"{AppConstants.FrontendUrl}/img/logo.jpg";
     public string HeaderImageAlt { get; set; } = "Quantum Network Monitor Logo";
+    public string TemplateName { get; set; } = "user-message-template.html";
     public string ExtraMessage { get; set; }
     public UserInfo UserInfo { get; set; } = new UserInfo();
     public string BackendSignature { get; set; } = "";
