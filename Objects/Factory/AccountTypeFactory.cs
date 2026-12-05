@@ -507,10 +507,6 @@ public class AccountTypeFactory
                 if (lowestAccountType != null)
                 {
                     extraMessage = $" If they wish to use this advanced feature they will need to [Login]({AppConstants.FrontendUrl}/Dashboard/#assistant=open&openInNewTab)and upgrade to the {lowestAccountType} plan. Upgrade your subscription to enjoy access to this function and many more benefits, Visit [Subscription](https://{frontendUrl}/subscription#openInNewTab))for details";
-
-                    if (lowestAccountType == "Standard") extraMessage += " . You can get a 'Free' upgrade to a Standard Plan if you Download and install the Quantum Network Monitor Agent. Visit [Download](https://{frontendUrl}/download#openInNewTab))and follow the instructions on installing any of the agents to get your Free Upgrade";
-
-
                 }
                 else extraMessage = $" Error : could not find an account type or plan that has access to the functon {funcName}";
             }
@@ -518,7 +514,7 @@ public class AccountTypeFactory
 
             accountType = "Default";
         }
-        else message = $"User does not have access to the `{funcName}` function. Explain to the user they have several options: 1: Upgrade your subscription to enjoy access to this function and many more benefits, Visit [Subscription](https://{frontendUrl}/subscription#openInNewTab))for details. Or they can get a 'Free' upgrade to a Standard Plan if you Download and install the Quantum Network Monitor Agent. Visit [Download](https://{frontendUrl}/download#openInNewTab))and follow the instructions on installing any of the agents to get your Free Upgrade.";
+        else message = $"User does not have access to the `{funcName}` function. Explain to the user they can upgrade their subscription to access this function and many more benefits. Visit [Subscription](https://{frontendUrl}/subscription#openInNewTab) for details.";
 
         var availableFuncs = GetFunctionNamesForAccountType(accountType);
         if (availableFuncs != null && IsFunctionNameAllowed(availableFuncs, funcName))
