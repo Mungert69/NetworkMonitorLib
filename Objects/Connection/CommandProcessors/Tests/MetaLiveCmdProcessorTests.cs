@@ -169,15 +169,12 @@ public sealed class MetaLiveCmdProcessorTests
     public void DecodeResponse_AcceptsBinaryKeysAndTextValues()
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var writer = new MessagePackWriter(buffer);
-        writer.WriteMapHeader(3);
-        writer.Write(Encoding.UTF8.GetBytes("result"));
-        writer.Write(Encoding.UTF8.GetBytes("success"));
-        writer.Write(Encoding.UTF8.GetBytes("token"));
-        writer.Write(Encoding.UTF8.GetBytes("generated-token"));
-        writer.Write(Encoding.UTF8.GetBytes("busy"));
-        writer.Write(false);
-        writer.Flush();
+        MessagePackSerializer.Serialize(buffer, new Dictionary<byte[], object?>
+        {
+            [Encoding.UTF8.GetBytes("result")] = Encoding.UTF8.GetBytes("success"),
+            [Encoding.UTF8.GetBytes("token")] = Encoding.UTF8.GetBytes("generated-token"),
+            [Encoding.UTF8.GetBytes("busy")] = false,
+        });
 
         var response = MetasploitRpcClient.DecodeResponse(buffer.WrittenMemory);
 
@@ -190,13 +187,11 @@ public sealed class MetaLiveCmdProcessorTests
     public void DecodeResponse_PreservesStringKeysAndValues()
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var writer = new MessagePackWriter(buffer);
-        writer.WriteMapHeader(2);
-        writer.Write("id");
-        writer.Write("1");
-        writer.Write("prompt");
-        writer.Write("msf6 > ");
-        writer.Flush();
+        MessagePackSerializer.Serialize(buffer, new Dictionary<string, string>
+        {
+            ["id"] = "1",
+            ["prompt"] = "msf6 > ",
+        });
 
         var response = MetasploitRpcClient.DecodeResponse(buffer.WrittenMemory);
 
@@ -208,15 +203,14 @@ public sealed class MetaLiveCmdProcessorTests
     public void DecodeResponse_ConvertsIntegerSessionMapKeysToStrings()
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var writer = new MessagePackWriter(buffer);
-        writer.WriteMapHeader(1);
-        writer.Write(1);
-        writer.WriteMapHeader(2);
-        writer.Write("type");
-        writer.Write("meterpreter");
-        writer.Write("info");
-        writer.Write("root @ target");
-        writer.Flush();
+        MessagePackSerializer.Serialize(buffer, new Dictionary<int, Dictionary<string, string>>
+        {
+            [1] = new Dictionary<string, string>
+            {
+                ["type"] = "meterpreter",
+                ["info"] = "root @ target",
+            },
+        });
 
         var response = MetasploitRpcClient.DecodeResponse(buffer.WrittenMemory);
 

@@ -178,18 +178,18 @@ internal sealed class MetasploitRpcClient : IMetasploitRpcClient
         params object?[] arguments)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var writer = new MessagePackWriter(buffer);
-        writer.WriteArrayHeader(arguments.Length + (authenticated ? 2 : 1));
-        writer.Write(method);
+        var request = new object?[arguments.Length + (authenticated ? 2 : 1)];
+        var index = 0;
+        request[index++] = method;
         if (authenticated)
         {
-            writer.Write(_token);
+            request[index++] = _token;
         }
         foreach (var argument in arguments)
         {
-            WriteValue(ref writer, argument);
+            request[index++] = argument;
         }
-        writer.Flush();
+        MessagePackSerializer.Serialize(buffer, request);
 
         using var content = new ByteArrayContent(buffer.WrittenSpan.ToArray());
         content.Headers.ContentType = new MediaTypeHeaderValue("binary/message-pack");
@@ -197,28 +197,6 @@ internal sealed class MetasploitRpcClient : IMetasploitRpcClient
         httpResponse.EnsureSuccessStatusCode();
         var bytes = await httpResponse.Content.ReadAsByteArrayAsync(cancellationToken);
         return DecodeResponse(bytes);
-    }
-
-    private static void WriteValue(ref MessagePackWriter writer, object? value)
-    {
-        switch (value)
-        {
-            case null:
-                writer.WriteNil();
-                break;
-            case string text:
-                writer.Write(text);
-                break;
-            case int number:
-                writer.Write(number);
-                break;
-            case bool flag:
-                writer.Write(flag);
-                break;
-            default:
-                writer.Write(value.ToString());
-                break;
-        }
     }
 
     private static Dictionary<string, object?> ReadMap(ref MessagePackReader reader)
@@ -239,7 +217,7 @@ internal sealed class MetasploitRpcClient : IMetasploitRpcClient
         {
             MessagePackType.String => reader.ReadString() ?? "",
             MessagePackType.Binary => Encoding.UTF8.GetString(
-                reader.ReadBytes()?.ToArray() ?? Array.Empty<byte>()),
+                reader.ReadBinary()),
             MessagePackType.Integer => reader.ReadInt64().ToString(CultureInfo.InvariantCulture),
             _ => throw new InvalidDataException(
                 $"Expected MessagePack string, binary, or integer map key, got {reader.NextMessagePackType}.")
@@ -252,7 +230,7 @@ internal sealed class MetasploitRpcClient : IMetasploitRpcClient
         {
             MessagePackType.String => reader.ReadString() ?? "",
             MessagePackType.Binary => Encoding.UTF8.GetString(
-                reader.ReadBytes()?.ToArray() ?? Array.Empty<byte>()),
+                reader.ReadBinary()),
             _ => throw new InvalidDataException(
                 $"Expected MessagePack string or binary text, got {reader.NextMessagePackType}.")
         };
@@ -273,7 +251,7 @@ internal sealed class MetasploitRpcClient : IMetasploitRpcClient
             MessagePackType.Integer => reader.ReadInt64(),
             MessagePackType.Float => reader.ReadDouble(),
             MessagePackType.String => reader.ReadString(),
-            MessagePackType.Binary => reader.ReadBytes()?.ToArray(),
+            MessagePackType.Binary => reader.ReadBinary(),
             MessagePackType.Map => ReadMap(ref reader),
             MessagePackType.Array => ReadArray(ref reader),
             _ => throw new InvalidDataException($"Unsupported MessagePack type {reader.NextMessagePackType}.")
@@ -282,7 +260,7 @@ internal sealed class MetasploitRpcClient : IMetasploitRpcClient
 
     private static object? ReadNil(ref MessagePackReader reader)
     {
-        reader.ReadNil();
+        reader.TryReadNil();
         return null;
     }
 
