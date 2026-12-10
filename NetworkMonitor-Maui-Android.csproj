@@ -45,6 +45,9 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
     <PackageReference Include="bouncycastle.cryptography" Version="2.7.0" />
     <PackageReference Include="MetroLog.Net6" Version="2.1.0" />
+    <!-- Pins a patched Microsoft.Bcl.Cryptography; Microsoft.IdentityModel.Tokens
+         only requests >= 10.0.2, which is flagged by NuGet audit (CVE-2026-128145). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
     <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
