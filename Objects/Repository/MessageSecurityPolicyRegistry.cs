@@ -54,6 +54,7 @@ public static class MessageSecurityPolicyRegistry
         // Data control operations.
         MlDsaExact("dataPurge", "data", payloadFree: true),
         MlDsaExact("accountExpiryCheck", "data", payloadFree: true),
+        MlDsaExact("blogWorkflow", "data"),
         MlDsaExact("fillUserTokens", "data", payloadFree: true),
         MlDsaExact("saveData", "data", payloadFree: true),
         MlDsaExact("processBlogList", "data", payloadFree: true),
