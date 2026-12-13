@@ -232,6 +232,8 @@ namespace NetworkMonitor.Coordinator
                 request.NeighborWindow.ToString(),
                 N(request.FilterDocId),
                 N(request.FilterChunkId),
+                N(request.FilterContentType),
+                N(request.FilterRecordType),
                 N(request.FilterSourceFile),
                 N(request.FilterSectionPath),
                 request.FilterPageStart.ToString(),

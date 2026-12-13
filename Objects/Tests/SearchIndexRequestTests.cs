@@ -20,6 +20,8 @@ public class SearchIndexRequestTests
         Assert.Equal(0, request.NeighborWindow);
         Assert.Equal(string.Empty, request.FilterDocId);
         Assert.Equal(string.Empty, request.FilterChunkId);
+        Assert.Equal(string.Empty, request.FilterContentType);
+        Assert.Equal(string.Empty, request.FilterRecordType);
         Assert.Equal(string.Empty, request.FilterSourceFile);
         Assert.Equal(0, request.FilterPageStart);
         Assert.Equal(0, request.FilterPageEnd);

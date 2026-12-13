@@ -67,6 +67,8 @@ public class QueryIndexRequest : IBackendSignedMessage
     public int NeighborWindow { get; set; } = 0;
     public string FilterDocId { get; set; } = "";
     public string FilterChunkId { get; set; } = "";
+    public string FilterContentType { get; set; } = "";
+    public string FilterRecordType { get; set; } = "";
     public string FilterSourceFile { get; set; } = "";
     public string FilterSectionPath { get; set; } = "";
     public int FilterPageStart { get; set; } = 0;
