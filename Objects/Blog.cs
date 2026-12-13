@@ -16,6 +16,11 @@ namespace NetworkMonitor.Objects
         public string Header { get; set; } = "";
         public string Hash { get; set; } = "";
         public string Markdown { get; set; } = "";
+        public string Description { get; set; } = "";
+        public DateTime? LastModified { get; set; }
+        public string Author { get; set; } = "Mahadeva";
+        public string TestedWith { get; set; } = "";
+        public string SourcesJson { get; set; } = "";
         public bool IsFeatured { get; set; } = false;
         public bool IsPublished { get; set; } = true;
         public bool IsMainFeatured { get; set; } = false;
