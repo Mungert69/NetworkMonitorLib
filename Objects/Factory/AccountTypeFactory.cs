@@ -138,6 +138,7 @@ public class AccountTypeFactory
             "delete_agent_flow",
             "run_agent_flow",
             "execute_query*",
+            "get_content",
             "get_memory_turn_window*",
             "get_memory_turn_range*",
             "cp_*"
@@ -195,6 +196,7 @@ public class AccountTypeFactory
             "delete_agent_flow",
             "run_agent_flow",
             "execute_query*",
+            "get_content",
             "get_memory_turn_window*",
             "get_memory_turn_range*",
             "cp_*"
@@ -258,6 +260,7 @@ public class AccountTypeFactory
             "delete_agent_flow",
             "run_agent_flow",
             "execute_query*",
+            "get_content",
             "get_memory_turn_window*",
             "get_memory_turn_range*",
             "cp_*"
@@ -324,6 +327,7 @@ public class AccountTypeFactory
             "delete_agent_flow",
             "run_agent_flow",
             "execute_query*",
+            "get_content",
             "get_memory_turn_window*",
             "get_memory_turn_range*",
             "cp_*"
@@ -390,6 +394,7 @@ public class AccountTypeFactory
             "delete_agent_flow",
             "run_agent_flow",
             "execute_query*",
+            "get_content",
             "get_memory_turn_window*",
             "get_memory_turn_range*",
             "cp_*"
@@ -432,6 +437,7 @@ public class AccountTypeFactory
             "delete_agent_flow",
             "run_agent_flow",
             "execute_query*",
+            "get_content",
             "get_memory_turn_window*",
             "get_memory_turn_range*",
             "cp_*"
