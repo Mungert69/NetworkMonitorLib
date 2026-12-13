@@ -251,13 +251,15 @@ namespace NetworkMonitor.Coordinator
         {
             if (_pendingQueries.TryGetValue(messageId, out var tcs))
             {
-                tcs.TrySetResult(result);
-                _pendingQueries.TryRemove(messageId, out _);
-                _userQueries.TryRemove(messageId, out _);
+                // Store the request before completing the task so the caller
+                // can always read QueryResults after awaiting the result.
                 if (request != null)
                 {
                     _completedRequests[messageId] = request;
                 }
+                tcs.TrySetResult(result);
+                _pendingQueries.TryRemove(messageId, out _);
+                _userQueries.TryRemove(messageId, out _);
                 if (_timeoutTokens.TryRemove(messageId, out var tokenSource))
                 {
                     tokenSource.Cancel();
