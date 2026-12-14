@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 using System.Linq;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
@@ -12,7 +11,6 @@ using NetworkMonitor.Objects.Repository;
 using Microsoft.Extensions.Logging;
 using Betalgo.Ranul.OpenAI.ObjectModels.ResponseModels;
 using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
-using System.Security.Cryptography;
 
 namespace NetworkMonitor.Coordinator
 {
@@ -28,10 +26,9 @@ namespace NetworkMonitor.Coordinator
     }
     public class QueryCoordinator : IQueryCoordinator
     {
-        private readonly ConcurrentDictionary<int, (string result, DateTime timestamp)> _queryCache =
-     new ConcurrentDictionary<int, (string, DateTime)>();
+        private readonly ConcurrentDictionary<string, (string result, DateTime timestamp)> _queryCache =
+     new ConcurrentDictionary<string, (string, DateTime)>();
         private readonly TimeSpan _cacheTTL = TimeSpan.FromDays(5);
-        private readonly SHA256 _hashAlgorithm = SHA256.Create(); // Changed from HashAlgorithm to SHA256
         private readonly ConcurrentDictionary<string, TaskCompletionSource<string>> _pendingQueries =
             new ConcurrentDictionary<string, TaskCompletionSource<string>>();
         private readonly ConcurrentDictionary<string, string> _userQueries =
@@ -140,8 +137,7 @@ namespace NetworkMonitor.Coordinator
             var queryText = queryIndexRequest.QueryText;
             var messageId = queryIndexRequest.MessageID;
             var cacheKey = BuildQueryCacheKey(queryIndexRequest);
-            var hashKey = GetQueryHash(cacheKey);
-            if (_queryCache.TryGetValue(hashKey, out var cached) &&
+            if (_queryCache.TryGetValue(cacheKey, out var cached) &&
                 DateTime.UtcNow - cached.timestamp < _cacheTTL)
             {
                 _logger.LogInformation("QueryCoordinator cache hit for messageId={MessageId}, index={Index}, mode={Mode}, topK={TopK}.",
@@ -189,7 +185,7 @@ namespace NetworkMonitor.Coordinator
             {
                 var result = await tcs.Task;
                 // Only cache successful results
-                _queryCache[hashKey] = (result, DateTime.UtcNow);
+                _queryCache[cacheKey] = (result, DateTime.UtcNow);
                 _logger.LogInformation("QueryCoordinator received result for messageId={MessageId}.", messageId);
                 return result;
             }
@@ -199,20 +195,6 @@ namespace NetworkMonitor.Coordinator
                 throw;
             }
         }
-        private int GetQueryHash(string queryText)
-        {
-            // Normalize the query
-            var normalizedQuery = queryText?
-                .Trim()
-                .ToLowerInvariant()
-                .Replace("\r", "")
-                .Replace("\n", " ") ?? string.Empty;
-
-            // Compute hash and convert to int
-            byte[] hashBytes = _hashAlgorithm.ComputeHash(Encoding.UTF8.GetBytes(normalizedQuery));
-            return BitConverter.ToInt32(hashBytes, 0);
-        }
-
         private static string BuildQueryCacheKey(QueryIndexRequest request)
         {
             static string N(string? value) =>
