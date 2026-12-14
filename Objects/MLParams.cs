@@ -61,7 +61,7 @@ public class MLParams
     private int _embeddingModelVecDim = 128;
     private string _openSearchKey = "";
     private string _openSearchUser = "admin";
-    private string _openSearchDefaultIndex = "documents";
+    private string _openSearchDefaultIndex = "content";
     private string _openSearchUrl = "";
     private string _openAIApiKey = "Missing";
     private string _dataRepoId = "";

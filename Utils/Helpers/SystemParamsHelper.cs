@@ -548,7 +548,7 @@ namespace NetworkMonitor.Utils.Helpers
             mlParams.EmbeddingModelVecDim = int.TryParse(_config["EmbeddingModelVecDim"], out int bertModelVecDim) ? bertModelVecDim : 128;
             mlParams.OpenSearchKey = GetConfigHelper.GetConfigValue(_logger, _config, "OpenSearchKey");
             mlParams.OpenSearchUser = _config.GetValue<string>("OpenSearchUser") ?? "admin";
-            mlParams.OpenSearchDefaultIndex = _config.GetValue<string>("OpenSearchDefaultIndex") ?? "documents";
+            mlParams.OpenSearchDefaultIndex = _config.GetValue<string>("OpenSearchDefaultIndex") ?? "content";
             mlParams.OpenSearchUrl = _config.GetValue<string>("OpenSearchUrl") ?? "https://opensearch:9200";
             mlParams.OpenSearchHttpTimeoutSeconds = int.TryParse(_config["OpenSearchHttpTimeoutSeconds"], out var openSearchHttpTimeoutSeconds)
                 ? openSearchHttpTimeoutSeconds

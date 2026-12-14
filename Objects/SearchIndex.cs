@@ -106,6 +106,6 @@ public class CreateSnapshotRequest : IBackendSignedMessage
 {
     public string SnapshotRepo { get; set; } = "local_backup";
     public string SnapshotName { get; set; } = "";
-    public string Indices { get; set; } = "documents,mitre,securitybooks,blogs";
+    public string Indices { get; set; } = "content,mitre,securitybooks,blogs";
     public string BackendSignature { get; set; } = "";
 }
