@@ -182,10 +182,4 @@ namespace NetworkMonitor.Service.Services.OpenAI
         [JsonPropertyName("text")]
         public string? Text { get; set; }
     }
-    public class BlogList
-    {
-        public string? Content { get; set; }
-        public List<string> Categories { get; set; } = new List<string>();
-        public DateTime? Date { get; set; }
-    }
 }

@@ -32,43 +32,5 @@ Example format:
                 string.Format(UserPromptTemplate, blogContent);
         }
 
-        private const string AssistantDisplayName = "Quantum Network Monitor Assistant";
-        public static readonly string AssistantLinkMarkdown =
-            $"[{AssistantDisplayName}]({AppConstants.FrontendUrl.TrimEnd('/')}/?assistant=open)";
-
-        public static class BlogWriting
-        {
-            private const string SystemInstructionTemplate =
-@"You are a writing assistant specialized in producing human-like blog posts that showcase the Quantum Network Monitor service. The user will provide a title for the blog article, and you will craft the body in Markdown format (omit the title). Highlight how the service—and especially the {0}—helps the reader accomplish the scenario described. When it's natural to mention the assistant, refer to it using the Markdown link {0}. Do not mention or recommend competing products. Whenever you include diagnostics, HTTP responses, or JSON payloads, present them inside fenced code blocks (for example, ```json ... ```); never leave raw braces inline. Respond strictly with the blog content, omitting the title and any extra commentary.";
-
-            private const string GuideUserInputTemplate =
-                "Produce a blog post guiding the reader on how to leverage the {0} (part of the Quantum Network Monitor service) to achieve this goal: \"{1}\". Use the focus: \"{2}\" so the article stays tightly aligned with the topic, and naturally encourage readers to explore the assistant via {0} when appropriate. ONLY REPLY WITH the blog content—do not include the title or any extra commentary.";
-
-            public static string SystemInstruction =>
-                string.Format(SystemInstructionTemplate, AssistantLinkMarkdown);
-
-            public static string BuildGuideUserInput(string title, string focus) =>
-                string.Format(GuideUserInputTemplate, AssistantLinkMarkdown, title, focus);
-        }
-
-        public static class BlogQna
-        {
-            public const string SystemInstruction =
-                "You are an assistant that generates Q&A pairs for blog posts. Respond ONLY with a JSON array as described.";
-
-            public const string PromptTemplate = @"
-Given the following blog post, generate a list of 3-5 question and answer pairs that a reader might have after reading the post.
-Return ONLY a JSON array of objects with the following format:
-[
-  {{ ""question"": ""..."", ""answer"": ""..."" }},
-  ...
-]
-Blog post:
-{0}
-";
-
-            public static string BuildPrompt(string blogContent) =>
-                string.Format(PromptTemplate, blogContent);
-        }
     }
 }

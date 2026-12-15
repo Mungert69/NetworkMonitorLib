@@ -37,6 +37,8 @@ public sealed class LlmHmacRabbitRepo : IRabbitRepo
         target = value switch
         {
             QueryIndexRequest request => request.AppID,
+            BlogAuthoringSearchRequest request => request.AppID,
+            BlogAuthoringSearchResult result => result.AppID,
             MemoryQueryRequest request => request.AppID,
             MemoryTurnWindowRequest request => request.AppID,
             MemoryTurnRangeRequest request => request.AppID,
