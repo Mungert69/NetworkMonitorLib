@@ -515,6 +515,7 @@ namespace NetworkMonitor.Utils.Helpers
             mlParams.HfRequestTimeoutSeconds = int.TryParse(_config["HfRequestTimeoutSeconds"], out int hfRequestTimeoutSeconds) ? hfRequestTimeoutSeconds : 120;
 
             mlParams.LlmOpenAICtxSize = int.TryParse(_config["LlmOpenAICtxSize"], out int llmOpenAICtxSize) ? llmOpenAICtxSize : 32000;
+            mlParams.LlmSystemOpenAICtxSize = int.TryParse(_config["LlmSystemOpenAICtxSize"], out int llmSystemOpenAICtxSize) ? llmSystemOpenAICtxSize : 0;
             mlParams.LlmCtxRatio = int.TryParse(_config["LlmCtxRatio"], out int llmCtxRatio) ? llmCtxRatio : 6;
 
             mlParams.StartThisTestLLM = _config.GetValue<bool?>("StartThisTestLLM") ?? true;

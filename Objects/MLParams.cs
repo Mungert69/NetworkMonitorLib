@@ -34,6 +34,7 @@ public class MLParams
     private int _hfRequestTimeoutSeconds = 120;
     private int _llmCtxSize = 12000;
     private int _llmOpenAICtxSize = 32000;
+    private int _llmSystemOpenAICtxSize = 0;
     private int _llmResponseTokens = 4000;
     private int _llmPromptTokens = 28000;
     private int _llmCtxRatio = 6;
@@ -138,6 +139,7 @@ public class MLParams
     public string LlmVersion { get => _llmVersion; set => _llmVersion = value; }
     public string LlmStartName { get => _llmStartName; set => _llmStartName = value; }
     public int LlmOpenAICtxSize { get => _llmOpenAICtxSize; set => _llmOpenAICtxSize = value; }
+    public int LlmSystemOpenAICtxSize { get => _llmSystemOpenAICtxSize; set => _llmSystemOpenAICtxSize = value; }
     public bool StartThisTestLLM { get => _startThisTestLLM; set => _startThisTestLLM = value; }
     public string LlmGptModel { get => _llmGptModel; set => _llmGptModel = value; }
     public bool LlmNoInitMessage { get => _llmNoInitMessage; set => _llmNoInitMessage = value; }
