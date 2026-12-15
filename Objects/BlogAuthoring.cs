@@ -23,6 +23,10 @@ public sealed class BlogBrief
     public string BriefId { get; set; } = "";
     [JsonPropertyName("slug")]
     public string Slug { get; set; } = "";
+    [JsonPropertyName("published_at")]
+    public string PublishedAt { get; set; } = "";
+    [JsonPropertyName("last_verified")]
+    public string LastVerified { get; set; } = "";
     [JsonPropertyName("target_query")]
     public string TargetQuery { get; set; } = "";
     [JsonPropertyName("intent")]
