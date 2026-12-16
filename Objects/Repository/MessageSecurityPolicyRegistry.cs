@@ -109,6 +109,7 @@ public static class MessageSecurityPolicyRegistry
 
         // Messages in the separate LLM HMAC trust domain.
         LlmHmacExact("llmServiceFunction"), LlmHmacExact("llmServiceMessage"),
+        LlmHmacExact("llmSessionMessage"),
         LlmHmacExact("llmServiceTimeout"), LlmHmacExact("llmUpdateTokensUsed"),
         LlmHmacExact("llmServiceStarted"), LlmHmacExact("historyStore"),
         LlmHmacExact("functionRegistryReply"),

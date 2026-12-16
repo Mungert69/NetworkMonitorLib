@@ -38,6 +38,7 @@ public class MLParams
     private int _llmResponseTokens = 4000;
     private int _llmPromptTokens = 28000;
     private int _llmCtxRatio = 6;
+    private int _systemLlmStopAckTimeoutSeconds = 3;
     private string _llmStartName = "monitor";
     private string _llmRunnerType = "TurboLLM";
     private bool _llmNoInitMessage = false;
@@ -161,6 +162,7 @@ public class MLParams
     public bool LlmUseToolRoleForFunctionResponses { get => _llmUseToolRoleForFunctionResponses; set => _llmUseToolRoleForFunctionResponses = value; }
     public string LlmHFModelVersion { get => _llmHFModelVersion; set => _llmHFModelVersion = value; }
     public int LlmCtxRatio { get => _llmCtxRatio; set => _llmCtxRatio = value; }
+    public int SystemLlmStopAckTimeoutSeconds { get => _systemLlmStopAckTimeoutSeconds; set => _systemLlmStopAckTimeoutSeconds = value; }
     public bool IsStream { get => _isStream; set => _isStream = value; }
     public string EmbeddingModelDir { get => _embeddingModelDir; set => _embeddingModelDir = value; }
     public int EmbeddingModelVecDim { get => _embeddingModelVecDim; set => _embeddingModelVecDim = value; }
