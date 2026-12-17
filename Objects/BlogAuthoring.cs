@@ -64,6 +64,9 @@ public sealed class ContentCandidate
     public List<string> RelatedIds { get; set; } = new();
     public string Section { get; set; } = "";
     public string ChunkText { get; set; } = "";
+    public int CharsIncluded { get; set; }
+    public int CharsTotal { get; set; }
+    public bool Truncated { get; set; }
 }
 
 public enum CoverageVerdict
@@ -98,6 +101,8 @@ public sealed class BlogResearchPacket
     public List<ContentCandidate> DoNotDuplicate { get; set; } = new();
     public List<ContentCandidate> Evidence { get; set; } = new();
     public List<BlogGuidelineDocument> Guidelines { get; set; } = new();
+    public int EvidenceMaxCharsPerItem { get; set; }
+    public int EvidenceTotalChars { get; set; }
     public DateTime GeneratedAtUtc { get; set; } = DateTime.UtcNow;
 }
 
@@ -215,6 +220,21 @@ public sealed class BlogReviewRecord
     public string ApprovalStatus { get; set; } = "pending_review";
     public int RepairAttemptsUsed { get; set; }
     public List<BlogRepairAttempt> RepairAttempts { get; set; } = new();
+    public int EvidenceMaxCharsPerItem { get; set; }
+    public int EvidenceTotalChars { get; set; }
+    public List<BlogEvidenceUsage> EvidenceUsage { get; set; } = new();
+}
+
+public sealed class BlogEvidenceUsage
+{
+    public string Id { get; set; } = "";
+    public string Type { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Url { get; set; } = "";
+    public int IncludedChars { get; set; }
+    public int TotalChars { get; set; }
+    public bool Truncated { get; set; }
+    public int OmittedChars => Math.Max(0, TotalChars - IncludedChars);
 }
 
 public sealed class BlogRepairAttempt
@@ -239,6 +259,8 @@ public sealed class BlogAuthoringOptions
     public double ReviewShingleThreshold { get; set; } = 0.20;
     public int PreflightCandidateCount { get; set; } = 10;
     public int RelatedCandidateCount { get; set; } = 8;
+    public int EvidenceMaxCharsPerItem { get; set; } = 20000;
+    public int EvidenceTotalChars { get; set; } = 80000;
     public int MaxRepairAttempts { get; set; } = 2;
     public bool ImageGenerationEnabled { get; set; }
     public string BlogImageRoot { get; set; } = "";
@@ -341,6 +363,8 @@ public sealed class BlogAuthoringRequest : IBackendSignedMessage
     public bool OverrideOwned { get; set; }
     public string OverrideReason { get; set; } = "";
     public bool OverwriteExisting { get; set; }
+    public int EvidenceMaxCharsPerItem { get; set; }
+    public int EvidenceTotalChars { get; set; }
     public string MessageID { get; set; } = "";
     public string AppID { get; set; } = "admin";
     public string ResponseExchange { get; set; } = "blogAuthoringResult";
