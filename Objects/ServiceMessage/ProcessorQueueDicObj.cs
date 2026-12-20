@@ -20,5 +20,8 @@ namespace NetworkMonitor.Objects.ServiceMessage
         /// <summary>Exact received <c>data</c> JSON, used for signature verification.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public string? RawSignedDataJson { get; set; }
+        /// <summary>Current backend alert flags for this AppID; omitted when absent.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public List<MonitorAlertStateObj>? MonitorAlertStates { get; set; }
     }
 }

@@ -82,6 +82,33 @@ public class RawSignedMessageCaptureTests
                 typeof(ProcessorInitObj), SourceGenerationContext.Default));
     }
 
+    [Fact]
+    public void ProcessorQueueDicAlertStatesRoundTripThroughRawSignedPayload()
+    {
+        var message = new ProcessorQueueDicObj
+        {
+            UserId = "app-1",
+            AuthKey = "key",
+            BackendSignature = Signature,
+            MonitorAlertStates = new()
+            {
+                new MonitorAlertStateObj { MonitorIPID = 11, AlertFlag = false }
+            }
+        };
+        var standalone = JsonSerializer.Serialize(message, typeof(ProcessorQueueDicObj), SourceGenerationContext.Default);
+
+        Assert.Contains("MonitorAlertStates", standalone);
+        var payload = BackendMessageSignaturePayload.CreateFromRaw(
+            Operation, "target-processor", standalone, Signature);
+
+        Assert.NotNull(payload);
+        Assert.Contains("MonitorAlertStates", Encoding.UTF8.GetString(payload!));
+        Assert.DoesNotContain(
+            "MonitorAlertStates",
+            JsonSerializer.Serialize(new ProcessorQueueDicObj { UserId = "app-1", AuthKey = "key" },
+                typeof(ProcessorQueueDicObj), SourceGenerationContext.Default));
+    }
+
     private static void AssertPublishedDataMatches<T>(T message)
         where T : class, IBackendSignedMessage, IRawSignedMessage
     {
