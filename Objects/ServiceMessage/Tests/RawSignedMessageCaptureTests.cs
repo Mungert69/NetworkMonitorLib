@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetworkMonitor.Objects.Repository;
+using NetworkMonitor.Objects.ServiceMessage;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Xunit;
@@ -52,6 +53,33 @@ public class RawSignedMessageCaptureTests
         AssertPublishedDataMatches(new ProcessorScanDataObj { AgentID = "agent-1", MessageID = "m1" });
         AssertPublishedDataMatches(new ProcessorInitObj { AppID = "app-1", AuthKey = "key" });
         AssertPublishedDataMatches(new ProcessorQueueDicObj { UserId = "user-1" });
+    }
+
+    [Fact]
+    public void ProcessorInitAlertStatesRoundTripThroughRawSignedPayload()
+    {
+        var message = new ProcessorInitObj
+        {
+            AppID = "app-1",
+            AuthKey = "key",
+            BackendSignature = Signature,
+            MonitorAlertStates = new()
+            {
+                new MonitorAlertStateObj { MonitorIPID = 9, AlertFlag = true }
+            }
+        };
+        var standalone = JsonSerializer.Serialize(message, typeof(ProcessorInitObj), SourceGenerationContext.Default);
+
+        Assert.Contains("MonitorAlertStates", standalone);
+        var payload = BackendMessageSignaturePayload.CreateFromRaw(
+            Operation, "target-processor", standalone, Signature);
+
+        Assert.NotNull(payload);
+        Assert.Contains("MonitorAlertStates", Encoding.UTF8.GetString(payload!));
+        Assert.DoesNotContain(
+            "MonitorAlertStates",
+            JsonSerializer.Serialize(new ProcessorInitObj { AppID = "app-1", AuthKey = "key" },
+                typeof(ProcessorInitObj), SourceGenerationContext.Default));
     }
 
     private static void AssertPublishedDataMatches<T>(T message)
