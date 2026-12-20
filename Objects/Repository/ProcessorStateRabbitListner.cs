@@ -235,6 +235,7 @@ namespace NetworkMonitor.Objects.Repository
                     var updateProcessor = _processorState.ConcurrentProcessorList.Where(w => w.AppID == processorObj.AppID).FirstOrDefault();
                     if (updateProcessor != null)
                     {
+                        updateProcessor.DisabledCommands = processorObj.DisabledCommands;
                         updateProcessor.DisabledEndPointTypes = processorObj.DisabledEndPointTypes;
                         updateProcessor.Location = processorObj.Location;
                         updateProcessor.MaxLoad = processorObj.MaxLoad;
@@ -243,6 +244,8 @@ namespace NetworkMonitor.Objects.Repository
                         updateProcessor.PType = processorObj.PType;
                         updateProcessor.AuthKey = processorObj.AuthKey;
                         updateProcessor.CustomConnects = processorObj.CustomConnects;
+                        updateProcessor.RabbitTopologyVersion = processorObj.RabbitTopologyVersion;
+                        updateProcessor.SendAgentDownAlert = processorObj.SendAgentDownAlert;
                         var resultStateChange = _processorState.AddAppIDStateChange(processorObj.AppID);
                         if (resultStateChange.Success) result.Message += $" {resultStateChange.Message} : Success : Updated ProcessorObj {processorObj.AppID}";
                         result.Success = resultStateChange.Success;

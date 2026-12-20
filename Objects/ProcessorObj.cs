@@ -34,6 +34,7 @@ namespace NetworkMonitor.Objects
             SendAgentDownAlert = other.SendAgentDownAlert;
             Owner = other.Owner;
             LastAccessDate = other.LastAccessDate;
+            LastSeenAtUtc = other.LastSeenAtUtc;
             RabbitHost = other.RabbitHost;
             RabbitPort = other.RabbitPort;
             RabbitTopologyVersion = other.RabbitTopologyVersion;
@@ -61,6 +62,7 @@ namespace NetworkMonitor.Objects
             SendAgentDownAlert = other.SendAgentDownAlert;
             Owner = other.Owner;
             LastAccessDate = other.LastAccessDate;
+            LastSeenAtUtc = other.LastSeenAtUtc;
             RabbitHost = other.RabbitHost;
             RabbitPort = other.RabbitPort;
             RabbitTopologyVersion = other.RabbitTopologyVersion;
@@ -89,6 +91,7 @@ namespace NetworkMonitor.Objects
         private string _authKey = "";
         private string _owner = "";
         private DateTime _lastAccessDate;
+        private DateTime? _lastSeenAtUtc;
         private string _rabbitHost;
         private ushort _rabbitPort = 55671;
         private int _rabbitTopologyVersion = 1;
@@ -300,6 +303,10 @@ namespace NetworkMonitor.Objects
         /// </summary>
         public string Owner { get => _owner; set => _owner = value; }
         public DateTime LastAccessDate { get => _lastAccessDate; set => _lastAccessDate = value; }
+        /// <summary>
+        /// Last time the Data service received a data message attempt from this processor.
+        /// </summary>
+        public DateTime? LastSeenAtUtc { get => _lastSeenAtUtc; set => _lastSeenAtUtc = value; }
         public bool SendAgentDownAlert { get => _sendAgentDownAlert; set => _sendAgentDownAlert = value; }
         public string RabbitHost { get => _rabbitHost; set => _rabbitHost = value; }
         public ushort RabbitPort { get => _rabbitPort; set => _rabbitPort = value; }
