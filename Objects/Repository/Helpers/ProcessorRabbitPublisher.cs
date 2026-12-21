@@ -5,8 +5,6 @@ namespace NetworkMonitor.Objects.Repository.Helpers
 {
     /// <summary>
     /// Publishes ProcessorAgent commands through the v2 shared topic exchange.
-    /// Callers remain on the legacy exchange-per-operation path until a processor
-    /// explicitly advertises v2 support.
     /// </summary>
     public static class ProcessorRabbitPublisher
     {
@@ -14,17 +12,11 @@ namespace NetworkMonitor.Objects.Repository.Helpers
             IRabbitRepo rabbitRepo,
             string routingId,
             string operation,
-            T message,
-            int topologyVersion)
+            T message)
             where T : class
         {
             ArgumentNullException.ThrowIfNull(rabbitRepo);
             ArgumentNullException.ThrowIfNull(message);
-
-            if (ProcessorRabbitTopology.NormalizeVersion(topologyVersion) == ProcessorRabbitTopology.LegacyVersion)
-            {
-                return rabbitRepo.PublishAsync(operation + routingId, message);
-            }
 
             string processorRoutingId = ProcessorRabbitTopology.GetRoutingId(routingId);
             return rabbitRepo.PublishAsync(
@@ -37,14 +29,9 @@ namespace NetworkMonitor.Objects.Repository.Helpers
             IRabbitRepo rabbitRepo,
             string routingId,
             string operation,
-            object? message,
-            int topologyVersion)
+            object? message)
         {
             ArgumentNullException.ThrowIfNull(rabbitRepo);
-            if (ProcessorRabbitTopology.NormalizeVersion(topologyVersion) == ProcessorRabbitTopology.LegacyVersion)
-            {
-                return rabbitRepo.PublishAsync(operation + routingId, message);
-            }
 
             string processorRoutingId = ProcessorRabbitTopology.GetRoutingId(routingId);
             return rabbitRepo.PublishAsync(

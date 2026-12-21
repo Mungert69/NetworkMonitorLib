@@ -10,6 +10,7 @@ using System.Text.Json;
 using NetworkMonitor.Utils;
 using NetworkMonitor.Objects.Factory;
 using NetworkMonitor.Objects.ServiceMessage;
+using NetworkMonitor.Objects.Repository.Helpers;
 
 namespace NetworkMonitor.Objects
 {
@@ -94,7 +95,7 @@ namespace NetworkMonitor.Objects
         private DateTime? _lastSeenAtUtc;
         private string _rabbitHost;
         private ushort _rabbitPort = 55671;
-        private int _rabbitTopologyVersion = 1;
+        private int _rabbitTopologyVersion = ProcessorRabbitTopology.Version;
 
 
         /// <summary>

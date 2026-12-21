@@ -70,19 +70,16 @@ public class ProcessorRabbitTopologyTests
     }
 
     [Fact]
-    public void UsesTheDerivedRoutingIdAsTheSignatureTargetForBothTopologies()
+    public void UsesTheDerivedRoutingIdAsTheSignatureTargetForV2()
     {
         const string appId = "user@example.com-workstation";
         string routingId = ProcessorRabbitTopology.GetRoutingId(appId);
 
-        Assert.True(MessageSecurityPolicyRegistry.TryResolve(
+        Assert.False(MessageSecurityPolicyRegistry.TryResolve(
             "processorCommand" + appId,
             string.Empty,
             MessageProtection.MlDsa,
-            out string legacyOperation,
-            out string legacyTarget));
-        Assert.Equal("processorCommand", legacyOperation);
-        Assert.Equal(routingId, legacyTarget);
+            out _, out _));
 
         Assert.True(MessageSecurityPolicyRegistry.TryResolve(
             ProcessorRabbitTopology.CommandsExchange,
@@ -116,24 +113,18 @@ public class ProcessorRabbitTopologyTests
     }
 
     [Fact]
-    public void TopologyVersionDefaultsToLegacyAndSurvivesCopies()
+    public void TopologyVersionDefaultsToV2AndSurvivesCopies()
     {
-        var legacy = new ProcessorObj();
+        var defaultProcessor = new ProcessorObj();
         var versionTwo = new ProcessorObj
         {
             RabbitTopologyVersion = ProcessorRabbitTopology.Version
         };
 
-        Assert.Equal(ProcessorRabbitTopology.LegacyVersion, legacy.RabbitTopologyVersion);
+        Assert.Equal(ProcessorRabbitTopology.Version, defaultProcessor.RabbitTopologyVersion);
         Assert.Equal(
             ProcessorRabbitTopology.Version,
             new ProcessorObj(versionTwo, showAuthKey: false).RabbitTopologyVersion);
-        Assert.Equal(
-            ProcessorRabbitTopology.LegacyVersion,
-            ProcessorRabbitTopology.NormalizeVersion(0));
-        Assert.Equal(
-            ProcessorRabbitTopology.LegacyVersion,
-            ProcessorRabbitTopology.NormalizeVersion(999));
     }
 
     [Fact]
@@ -147,8 +138,7 @@ public class ProcessorRabbitTopologyTests
             rabbitRepo.Object,
             appId,
             "processorCommand",
-            message,
-            ProcessorRabbitTopology.Version);
+            message);
 
         rabbitRepo.Verify(repo => repo.PublishAsync(
             ProcessorRabbitTopology.CommandsExchange,
@@ -157,25 +147,6 @@ public class ProcessorRabbitTopologyTests
                 ProcessorRabbitTopology.GetRoutingId(appId),
                 "processorCommand")), Times.Once);
         rabbitRepo.VerifyNoOtherCalls();
-    }
-
-    [Fact]
-    public async Task LegacyPublisherUsesPerProcessorExchange()
-    {
-        var rabbitRepo = new Mock<IRabbitRepo>();
-        var message = new ProcessorObj { AppID = "agent-1" };
-
-        await ProcessorRabbitPublisher.PublishAsync(
-            rabbitRepo.Object,
-            "agent-1",
-            "processorCommand",
-            message,
-            ProcessorRabbitTopology.LegacyVersion);
-
-        rabbitRepo.Verify(repo => repo.PublishAsync(
-            "processorCommandagent-1",
-            message,
-            ""), Times.Once);
     }
 
     [Fact]
@@ -188,8 +159,7 @@ public class ProcessorRabbitTopologyTests
             rabbitRepo.Object,
             "legacy.app@example.com",
             "processorCommand",
-            message,
-            ProcessorRabbitTopology.Version);
+            message);
 
         rabbitRepo.Verify(repo => repo.PublishAsync(
             ProcessorRabbitTopology.CommandsExchange,

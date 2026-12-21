@@ -132,7 +132,7 @@ namespace NetworkMonitor.Connection
         private List<FilterStrategyConfig> _filterStrategies = new List<FilterStrategyConfig>();
         private string _rabbitPassword = string.Empty;
         private DeviceContext _deviceContext = new DeviceContext();
-        private int _rabbitTopologyVersion = ProcessorRabbitTopology.LegacyVersion;
+        private int _rabbitTopologyVersion = ProcessorRabbitTopology.Version;
 
 
         public int MaxTaskQueueSize
@@ -257,13 +257,9 @@ namespace NetworkMonitor.Connection
         public int RabbitTopologyVersion
         {
             get => _rabbitTopologyVersion;
-            set => SetProperty(
-                ref _rabbitTopologyVersion,
-                ProcessorRabbitTopology.NormalizeVersion(value));
+            set => SetProperty(ref _rabbitTopologyVersion, ProcessorRabbitTopology.Version);
         }
-        // Runtime-negotiated topology. This is deliberately not loaded from or
-        // persisted to configuration: capability does not imply successful ACLs.
-        public int ActiveRabbitTopologyVersion { get; set; } = ProcessorRabbitTopology.LegacyVersion;
+        public int ActiveRabbitTopologyVersion { get; set; } = ProcessorRabbitTopology.Version;
         public bool IsQuantumCapable { get; set; } = true;
 
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
@@ -296,11 +292,7 @@ namespace NetworkMonitor.Connection
                 AppID = config["AppID"] ?? "";
                 IsQuantumCapable = bool.TryParse(config["IsQuantumCapable"], out bool quantumCapable)
                     ? quantumCapable : true;
-                RabbitTopologyVersion = int.TryParse(
-                    config["RabbitTopologyVersion"],
-                    out int rabbitTopologyVersion)
-                    ? rabbitTopologyVersion
-                    : ProcessorRabbitTopology.Version;
+                RabbitTopologyVersion = ProcessorRabbitTopology.Version;
                 BaseFusionAuthURL = config["BaseFusionAuthURL"] ?? "";
                 ClientId = config["ClientId"] ?? "";
                 var rabbitPassword = GetConfigHelper.GetConfigValue(config, "LocalSystemUrl:RabbitPassword", "");

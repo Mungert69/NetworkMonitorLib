@@ -6,12 +6,10 @@ using System.Text;
 namespace NetworkMonitor.Objects.Repository.Helpers
 {
     /// <summary>
-    /// Dormant v2 ProcessorAgent RabbitMQ topology definitions.
-    /// Legacy processors continue to use one exchange per operation and AppID.
+    /// Active v2 ProcessorAgent RabbitMQ command topology definitions.
     /// </summary>
     public static class ProcessorRabbitTopology
     {
-        public const int LegacyVersion = 1;
         public const int Version = 2;
         public const string CommandsExchange = "monitorProcessor.commands.v2";
         public const string QueuePrefix = "monitorProcessor.queue.";
@@ -49,11 +47,6 @@ namespace NetworkMonitor.Objects.Repository.Helpers
         public static bool IsSupportedOperation(string? operation)
         {
             return operation != null && SupportedOperations.Contains(operation);
-        }
-
-        public static int NormalizeVersion(int version)
-        {
-            return version == Version ? Version : LegacyVersion;
         }
 
         public static bool IsValidRoutingId(string? routingId)

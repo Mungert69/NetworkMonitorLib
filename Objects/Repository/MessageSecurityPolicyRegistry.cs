@@ -39,8 +39,8 @@ public static class MessageSecurityPolicyRegistry
 {
     private static readonly MessageSecurityPolicy[] Policies =
     {
-        // Commands addressed to one processor. Legacy exchanges append AppID;
-        // v2 transports the same operation and target in the routing key.
+        // Commands addressed to one processor. v2 transports the operation and
+        // target in the shared topic-exchange routing key.
         MlDsaPrefix("getCmdProcessorSource"), MlDsaPrefix("getCmdProcessorHelp"),
         MlDsaPrefix("getCmdProcessorList"), MlDsaPrefix("deleteCmdProcessor"),
         MlDsaPrefix("addCmdProcessor"), MlDsaPrefix("processorCommand"),
@@ -181,11 +181,12 @@ public static class MessageSecurityPolicyRegistry
                 exchange.StartsWith(policy.Operation, StringComparison.Ordinal) &&
                 exchange.Length > policy.Operation.Length)
             {
+                if (ProcessorRabbitTopology.IsSupportedOperation(policy.Operation))
+                {
+                    continue;
+                }
                 operation = policy.Operation;
-                string legacyTarget = exchange[policy.Operation.Length..];
-                target = ProcessorRabbitTopology.IsSupportedOperation(operation)
-                    ? ProcessorRabbitTopology.GetRoutingId(legacyTarget)
-                    : legacyTarget;
+                target = exchange[policy.Operation.Length..];
                 return true;
             }
             if (policy.RouteMatch == MessageRouteMatch.QueryIndexResult &&

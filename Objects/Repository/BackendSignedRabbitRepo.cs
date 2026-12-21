@@ -70,13 +70,8 @@ public sealed class BackendSignedRabbitRepo : IRabbitRepo
     private async Task<bool> PublishProcessorProfileAsync(string exchange, object? obj, string routingKey)
     {
         if (_processorSigner == null) return false;
-        string operation, target;
-        if (exchange == ProcessorRabbitTopology.CommandsExchange) {
-            if (!ProcessorRabbitTopology.TryParseRoutingKey(routingKey, out target, out operation)) return false;
-        } else {
-            if (!TryResolveTarget(exchange, routingKey, out operation, out target) ||
-                !ProcessorRabbitTopology.IsSupportedOperation(operation)) return false;
-        }
+        if (exchange != ProcessorRabbitTopology.CommandsExchange) return false;
+        if (!ProcessorRabbitTopology.TryParseRoutingKey(routingKey, out string target, out string operation)) return false;
         if (!MessageSecurityPolicyRegistry.RequiresProcessorSignature(operation)) return false;
         bool useEcdsa = _processorSigner.RequiresEcdsa(target);
         if (!useEcdsa) return false;
