@@ -114,7 +114,7 @@ namespace NetworkMonitor.Connection
         private string _serviceServer = $"monitorsrv.{AppConstants.AppDomain}";
         private string _chatServer = $"chatsrv.{AppConstants.AppDomain}";
         private bool _isChatMode = false;
-        private string _llmTypeMode = "full";
+        private string _llmTypeMode = "limited";
         private int _maxRetries = 3;
         private string _serviceDomain = AppConstants.AppDomain;
         private string _osPlatform = "linux";
@@ -248,9 +248,9 @@ namespace NetworkMonitor.Connection
         public bool IsChatMode { get => _isChatMode; set => _isChatMode = value; }
         /// <summary>
         /// Selects which LLM runner types the chat UI offers. "full" exposes all
-        /// runner types; "limited" exposes only TurboLLM and ByokLLM.
+        /// runner types; "limited" exposes only TurboLLM and ByokLLM (default).
         /// </summary>
-        public string LlmTypeMode { get => _llmTypeMode; set => _llmTypeMode = string.IsNullOrWhiteSpace(value) ? "full" : value.Trim(); }
+        public string LlmTypeMode { get => _llmTypeMode; set => _llmTypeMode = string.IsNullOrWhiteSpace(value) ? "limited" : value.Trim(); }
         public string TranscribeAudioUrl { get => _transcribeAudioUrl; set => _transcribeAudioUrl = value; }
         public string NativeLibDir { get => _nativeLibDir; }
         public string AppName { get => _appName; set => _appName = value; }
@@ -354,7 +354,7 @@ namespace NetworkMonitor.Connection
                 _oqsProviderPathReadOnly = OqsProviderPath;
                 LoadChromium = bool.TryParse(config["LoadChromium"], out bool loadChromium) ? loadChromium : false;
                 IsChatMode = bool.TryParse(config["IsChatMode"], out bool isChatMode) ? isChatMode : false;
-                LlmTypeMode = config["LlmTypeMode"] ?? "full";
+                LlmTypeMode = config["LlmTypeMode"] ?? "limited";
 
                 CmdReturnDataLineLimit = int.TryParse(config["CmdReturnDataLineLimit"], out int cmdReturnDataLineLimit) ? cmdReturnDataLineLimit : 100;
                 RetryDelayMilliseconds = int.TryParse(config["RetryDelayMilliseconds"], out int retryDelayMilliseconds) ? retryDelayMilliseconds : 10000;
