@@ -39,10 +39,11 @@ namespace NetworkMonitor.Objects
         // Previous: "Error : No accessible agent can run {0}. This capability requires your own authorized agent. Install or authorize your own agent from {1}/download, select its agent_location, and try again."
         public const string NoAccessibleAgentForCommand =
             "Error : No active agent can run {0}. This capability requires your own authorized agent. Start or reconnect your agent, or install/authorize your own agent from {1}/download, select its agent_location, and try again.";
+        // Previous: "Error - Failed to add Host - No active agent can run endpoint type {0}. Select your own agent with agent_location, or start/reconnect/install your own agent from {1}/download."
         // Previous: "Error - Failed to add Host - No system agent can run endpoint type {0}. Select your own agent with agent_location, or install/authorize your own agent from {1}/download."
         // Original: $" Error - Failed to add Host - All Processors are busy. Please contact support support@{AppConstants.AppDomain}"
         public const string NoProcessorForEndpoint =
-            "Error - Failed to add Host - No active agent can run endpoint type {0}. Select your own agent with agent_location, or start/reconnect/install your own agent from {1}/download.";
+            "Error - Failed to add Host - No available agent can run endpoint type {0}. Select a capable agent with agent_location, or install/authorize your own agent from {1}/download.";
         // Previous: literal in CmdFunctionHandler validate: " Warning : agent {agentLocation} could not run command {config.CommandName} so the agent location was swapped to {newAgentLocation} which can. "
         public const string AgentLocationSwapped =
             " Warning : agent {0} could not run command {1} so the agent location was swapped to {2} which can. ";
