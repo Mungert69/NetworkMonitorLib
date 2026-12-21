@@ -31,9 +31,10 @@ namespace NetworkMonitor.Objects.Repository
 
     /// <summary>
     /// Resolves processors using the in-memory topology/capability state plus
-    /// LastSeenAtUtc read fresh from the database. User-owned agents are
-    /// preferred over shared system agents, and stale processors are never
-    /// selected automatically.
+    /// LastSeenAtUtc read fresh from the database when a live operation requires
+    /// an active agent. User-owned agents are preferred over shared system agents.
+    /// Endpoint/config resolution does not require activity because host changes
+    /// are stored centrally and applied when the agent reconnects.
     /// </summary>
     public interface IProcessorAgentResolver
     {
@@ -42,6 +43,7 @@ namespace NetworkMonitor.Objects.Repository
             string? agentLocation,
             string? userId,
             bool requireOwned = false,
+            bool requireActive = true,
             string? displayCommand = null,
             CancellationToken cancellationToken = default);
 
@@ -88,67 +90,66 @@ namespace NetworkMonitor.Objects.Repository
             string? agentLocation,
             string? userId,
             bool requireOwned = false,
+            bool requireActive = true,
             string? displayCommand = null,
             CancellationToken cancellationToken = default)
         {
             var processors = _processorState.GetProcessorListAll(false);
-            var activity = await GetActivityForProcessorsAsync(processors, cancellationToken).ConfigureAwait(false);
+            var activity = requireActive
+                ? await GetActivityForProcessorsAsync(processors, cancellationToken).ConfigureAwait(false)
+                : new Dictionary<string, ProcessorActivityInfo>(StringComparer.OrdinalIgnoreCase);
             string messageCommand = string.IsNullOrWhiteSpace(displayCommand) ? command : displayCommand!;
             return requireOwned
-                ? ResolveOwnedCommand(command, messageCommand, agentLocation, userId, processors, activity)
-                : ResolveGeneralCommand(command, messageCommand, agentLocation, userId, processors, activity);
+                ? ResolveOwnedCommand(command, messageCommand, agentLocation, userId, processors, activity, requireActive)
+                : ResolveGeneralCommand(command, messageCommand, agentLocation, userId, processors, activity, requireActive);
         }
 
-        public async Task<AgentResolutionResult> ResolveEndpointAgentAsync(
+        public Task<AgentResolutionResult> ResolveEndpointAgentAsync(
             string endpoint,
             string? agentLocation,
             string? userId,
             CancellationToken cancellationToken = default)
         {
+            // Host configuration is stored centrally and delivered when an agent
+            // reconnects, so endpoint selection must not require the agent to be
+            // active. Capability/access/load checks still apply.
             var processors = _processorState.GetProcessorListAll(false);
-            var activity = await GetActivityForProcessorsAsync(processors, cancellationToken).ConfigureAwait(false);
 
             if (!string.IsNullOrWhiteSpace(agentLocation))
             {
                 var selected = FindByLocation(processors, agentLocation);
                 if (selected == null)
                 {
-                    return Failure(string.Format(PlanFeedbackConstants.AgentNotFoundForLocation, agentLocation));
+                    return Task.FromResult(Failure(string.Format(PlanFeedbackConstants.AgentNotFoundForLocation, agentLocation)));
                 }
                 if (selected.IsPrivate && !IsOwnedBy(selected, userId))
                 {
-                    return Failure(string.Format(PlanFeedbackConstants.AgentNotOwned, AppConstants.FrontendUrl));
+                    return Task.FromResult(Failure(string.Format(PlanFeedbackConstants.AgentNotOwned, AppConstants.FrontendUrl)));
                 }
                 if (!selected.IsEnabled)
                 {
-                    return Failure(string.Format(PlanFeedbackConstants.AgentNotEnabled, AppConstants.FrontendUrl));
+                    return Task.FromResult(Failure(string.Format(PlanFeedbackConstants.AgentNotEnabled, AppConstants.FrontendUrl)));
                 }
                 if (selected.Load >= selected.MaxLoad)
                 {
-                    return Failure(string.Format(PlanFeedbackConstants.AgentOverMaxLoad, AppConstants.FrontendUrl));
-                }
-                var selectedActivity = ActivityFor(activity, selected.AppID);
-                if (!selectedActivity.IsActive)
-                {
-                    return Failure(OfflineMessage(selected.Location, null, selectedActivity));
+                    return Task.FromResult(Failure(string.Format(PlanFeedbackConstants.AgentOverMaxLoad, AppConstants.FrontendUrl)));
                 }
                 if (IsEndpointDisabled(selected, endpoint))
                 {
-                    return Failure(string.Format(
+                    return Task.FromResult(Failure(string.Format(
                         PlanFeedbackConstants.EndpointNotAvailableForAgentLocation,
                         endpoint,
                         agentLocation,
-                        AppConstants.FrontendUrl));
+                        AppConstants.FrontendUrl)));
                 }
-                return Success(selected.AppID);
+                return Task.FromResult(Success(selected.AppID));
             }
 
             var candidates = processors
                 .Where(p => IsAccessible(p, userId)
                     && p.IsEnabled
                     && p.Load < p.MaxLoad
-                    && !IsEndpointDisabled(p, endpoint)
-                    && ActivityFor(activity, p.AppID).IsActive)
+                    && !IsEndpointDisabled(p, endpoint))
                 .OrderByDescending(p => IsOwnedBy(p, userId))
                 .ThenBy(p => p.Load)
                 .ThenBy(p => p.AppID, StringComparer.OrdinalIgnoreCase)
@@ -156,15 +157,15 @@ namespace NetworkMonitor.Objects.Repository
 
             if (candidates.Count == 0)
             {
-                return Failure(string.Format(
+                return Task.FromResult(Failure(string.Format(
                     PlanFeedbackConstants.NoProcessorForEndpoint,
                     endpoint,
-                    AppConstants.FrontendUrl));
+                    AppConstants.FrontendUrl)));
             }
 
             var chosen = candidates[0];
             _processorState.AddLoad(chosen.AppID);
-            return Success(chosen.AppID);
+            return Task.FromResult(Success(chosen.AppID));
         }
 
         public async Task<IReadOnlyDictionary<string, ProcessorActivityInfo>> GetActivityAsync(
@@ -219,7 +220,8 @@ namespace NetworkMonitor.Objects.Repository
             string? agentLocation,
             string? userId,
             List<ProcessorObj> processors,
-            Dictionary<string, ProcessorActivityInfo> activity)
+            Dictionary<string, ProcessorActivityInfo> activity,
+            bool requireActive)
         {
             if (!string.IsNullOrWhiteSpace(agentLocation))
             {
@@ -240,17 +242,20 @@ namespace NetworkMonitor.Objects.Repository
                 {
                     return Failure(string.Format(PlanFeedbackConstants.AgentOverMaxLoad, AppConstants.FrontendUrl));
                 }
-                var selectedActivity = ActivityFor(activity, selected.AppID);
-                if (!selectedActivity.IsActive)
+                if (requireActive)
                 {
-                    return Failure(OfflineMessage(selected.Location, null, selectedActivity));
+                    var selectedActivity = ActivityFor(activity, selected.AppID);
+                    if (!selectedActivity.IsActive)
+                    {
+                        return Failure(OfflineMessage(selected.Location, null, selectedActivity));
+                    }
                 }
                 if (!IsCommandDisabled(selected, command))
                 {
                     return Success(selected.AppID);
                 }
 
-                var fallback = SelectCommandCandidate(processors, activity, command, userId);
+                var fallback = SelectCommandCandidate(processors, activity, command, userId, requireActive);
                 if (fallback == null)
                 {
                     return Failure(string.Format(
@@ -274,7 +279,7 @@ namespace NetworkMonitor.Objects.Repository
                 };
             }
 
-            var candidate = SelectCommandCandidate(processors, activity, command, userId);
+            var candidate = SelectCommandCandidate(processors, activity, command, userId, requireActive);
             if (candidate == null)
             {
                 return Failure(string.Format(
@@ -291,7 +296,8 @@ namespace NetworkMonitor.Objects.Repository
             string? agentLocation,
             string? userId,
             List<ProcessorObj> processors,
-            Dictionary<string, ProcessorActivityInfo> activity)
+            Dictionary<string, ProcessorActivityInfo> activity,
+            bool requireActive)
         {
             if (string.IsNullOrWhiteSpace(agentLocation))
             {
@@ -319,10 +325,13 @@ namespace NetworkMonitor.Objects.Repository
             {
                 return Failure(string.Format(PlanFeedbackConstants.AgentOverMaxLoad, AppConstants.FrontendUrl));
             }
-            var selectedActivity = ActivityFor(activity, selected.AppID);
-            if (!selectedActivity.IsActive)
+            if (requireActive)
             {
-                return Failure(OfflineMessage(selected.Location, null, selectedActivity));
+                var selectedActivity = ActivityFor(activity, selected.AppID);
+                if (!selectedActivity.IsActive)
+                {
+                    return Failure(OfflineMessage(selected.Location, null, selectedActivity));
+                }
             }
             if (IsCommandDisabled(selected, command))
             {
@@ -338,14 +347,15 @@ namespace NetworkMonitor.Objects.Repository
             List<ProcessorObj> processors,
             Dictionary<string, ProcessorActivityInfo> activity,
             string command,
-            string? userId)
+            string? userId,
+            bool requireActive)
         {
             return processors
                 .Where(p => IsAccessible(p, userId)
                     && p.IsEnabled
                     && p.Load < p.MaxLoad
                     && !IsCommandDisabled(p, command)
-                    && ActivityFor(activity, p.AppID).IsActive)
+                    && (!requireActive || ActivityFor(activity, p.AppID).IsActive))
                 .OrderByDescending(p => IsOwnedBy(p, userId))
                 .ThenBy(p => p.Load)
                 .ThenBy(p => p.AppID, StringComparer.OrdinalIgnoreCase)

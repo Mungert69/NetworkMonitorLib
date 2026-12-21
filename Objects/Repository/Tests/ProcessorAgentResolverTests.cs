@@ -179,6 +179,21 @@ public class ProcessorAgentResolverTests
     }
 
     [Fact]
+    public async Task Command_RequireActiveFalse_AllowsStaleOwnedAgent()
+    {
+        var owned = Processor("U1", "mine", owner: "user", isPrivate: true);
+        var (state, activity, clock) = Setup(owned);
+        activity.LastSeen["U1"] = Now.AddMinutes(-30);
+        var resolver = Resolver(state, activity, clock);
+
+        var result = await resolver.ResolveCommandAgentAsync(
+            "agentflow", "mine", "user", requireOwned: false, requireActive: false);
+
+        Assert.True(result.Success);
+        Assert.Equal("U1", result.AgentId);
+    }
+
+    [Fact]
     public async Task Endpoint_NoLocation_PrefersActiveOwnedAgentAndReservesLoad()
     {
         var system = Processor("S1", "public", load: 0);
@@ -194,7 +209,7 @@ public class ProcessorAgentResolverTests
     }
 
     [Fact]
-    public async Task Endpoint_NoLocation_SkipsStaleOwnedAgent()
+    public async Task Endpoint_NoLocation_StillSelectsStaleOwnedAgentForConfig()
     {
         var system = Processor("S1", "public");
         var owned = Processor("U1", "mine", owner: "user", isPrivate: true);
@@ -205,11 +220,11 @@ public class ProcessorAgentResolverTests
         var result = await resolver.ResolveEndpointAgentAsync("nmap", null, "user");
 
         Assert.True(result.Success);
-        Assert.Equal("S1", result.AgentId);
+        Assert.Equal("U1", result.AgentId);
     }
 
     [Fact]
-    public async Task Endpoint_NoActiveCandidate_ReturnsActiveGuidance()
+    public async Task Endpoint_NoActiveCandidate_StillAllowsHostConfiguration()
     {
         var owned = Processor("U1", "mine", owner: "user", isPrivate: true);
         var (state, activity, clock) = Setup(owned);
@@ -218,12 +233,12 @@ public class ProcessorAgentResolverTests
 
         var result = await resolver.ResolveEndpointAgentAsync("nmap", null, "user");
 
-        Assert.False(result.Success);
-        Assert.Contains("No active agent can run endpoint type nmap", result.Message);
+        Assert.True(result.Success);
+        Assert.Equal("U1", result.AgentId);
     }
 
     [Fact]
-    public async Task Endpoint_ExplicitStaleLocation_ReturnsOfflineError()
+    public async Task Endpoint_ExplicitStaleLocation_AllowsHostConfiguration()
     {
         var owned = Processor("U1", "mine", owner: "user", isPrivate: true);
         var (state, activity, clock) = Setup(owned);
@@ -232,8 +247,8 @@ public class ProcessorAgentResolverTests
 
         var result = await resolver.ResolveEndpointAgentAsync("nmap", "mine", "user");
 
-        Assert.False(result.Success);
-        Assert.Contains("Agent \"mine\" was last seen 15 minutes ago", result.Message);
+        Assert.True(result.Success);
+        Assert.Equal("U1", result.AgentId);
     }
 
     [Fact]
