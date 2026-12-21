@@ -87,7 +87,7 @@ public class AccountTypeFactory
         {
             "Free" => new List<string>
         {
-             "function_status_with_message_id",
+            "function_status_with_message_id",
             "cancel_functions",
             "reset_alerts",
             "add_host",
@@ -98,20 +98,26 @@ public class AccountTypeFactory
             "get_available_endpoints",
             "get_agents",
             "call_security_expert",
-            "call_monitor_sys",
-            "call_search_expert",
+            "call_penetration_expert",
+            "call_live_penetration_expert",
             "call_cmd_processor_expert",
             "call_connect_expert",
+            "call_monitor_sys",
+            "call_search_expert",
             "call_quantum_expert",
             "call_camera_expert",
             "call_memory_expert",
-        "call_monitor_expert",
+            "call_monitor_expert",
             "run_search_web",
             "run_crawl_page",
             "run_crawl_site",
             "run_nmap",
             "run_openssl",
             "run_camera_capture",
+            "search_metasploit_modules",
+            "get_metasploit_module_info",
+            "run_metasploit",
+            "interact_msfconsole",
             "run_cmd_processor",
             "add_cmd_processor",
             "update_cmd_processor",
@@ -124,9 +130,9 @@ public class AccountTypeFactory
             "add_connect",
             "delete_connect",
             "test_quantum_safety",
-            "test_quantum_certificate",
             "scan_quantum_ports",
             "get_quantum_algorithm_info",
+            "test_quantum_certificate",
             "validate_quantum_config",
             "call_security_basic_flow",
             "call_penetration_flow",
@@ -488,12 +494,12 @@ public class AccountTypeFactory
     public static (bool, string) CheckUserFuncPermissions(UserInfo user, string funcName, string frontendUrl)
     {
         if (string.IsNullOrEmpty(frontendUrl)) frontendUrl = AppConstants.FrontendUrl;
-        if (user == null) return (false, $"User is null in CheckUserFuncPermissions. Contact support with details of this error");
+        if (user == null) return (false, PlanFeedbackConstants.UserNullPermissionCheck);
 
         var allFuncs = GetFunctionNamesForAccountType("God");
         if (!IsFunctionNameAllowed(allFuncs, funcName))
         {
-            return (false, $"There is no `{funcName}` function. You are trying to call a non existent function");
+            return (false, string.Format(PlanFeedbackConstants.FunctionNotFound, funcName));
         }
 
         string message = "";
@@ -505,27 +511,27 @@ public class AccountTypeFactory
             string extraMessage = "";
             if (freeAvailableFuncs != null && freeAvailableFuncs.Any(a => a == funcName))
             {
-                extraMessage = $"  Ask the user to login. Visit [Quantum Network Monitor]({AppConstants.FrontendUrl}/Dashboard/#assistant=open&openInNewTab)and click login top right. They will gain access to this function along with many other benefits.";
+                extraMessage = string.Format(PlanFeedbackConstants.LoginRequiredForAvailableFunction, AppConstants.FrontendUrl);
             }
             else
             {
                 string? lowestAccountType = GetLowestAccountTypeForFunction(funcName) ?? "";
                 if (lowestAccountType != null)
                 {
-                    extraMessage = $" If they wish to use this advanced feature they will need to [Login]({AppConstants.FrontendUrl}/Dashboard/#assistant=open&openInNewTab)and upgrade to the {lowestAccountType} plan. Upgrade your subscription to enjoy access to this function and many more benefits, Visit [Subscription](https://{frontendUrl}/subscription#openInNewTab))for details";
+                    extraMessage = string.Format(PlanFeedbackConstants.AdvancedFeatureLoginMessage, AppConstants.FrontendUrl);
                 }
-                else extraMessage = $" Error : could not find an account type or plan that has access to the functon {funcName}";
+                else extraMessage = string.Format(PlanFeedbackConstants.FunctionNotInAnyPlan, funcName);
             }
-            message = $"For secuitry reasons users that are not logged in do not have access to `{funcName}` . {extraMessage}";
+            message = string.Format(PlanFeedbackConstants.NotLoggedInFunctionMessage, funcName, extraMessage);
 
             accountType = "Default";
         }
-        else message = $"User does not have access to the `{funcName}` function. Explain to the user they can upgrade their subscription to access this function and many more benefits. Visit [Subscription](https://{frontendUrl}/subscription#openInNewTab) for details.";
+        else message = string.Format(PlanFeedbackConstants.FunctionAccessDeniedMessage, funcName);
 
         var availableFuncs = GetFunctionNamesForAccountType(accountType);
         if (availableFuncs != null && IsFunctionNameAllowed(availableFuncs, funcName))
         {
-            return (true, $"User has access to the `{funcName}` function");
+            return (true, string.Format(PlanFeedbackConstants.FunctionAccessGrantedMessage, funcName));
         }
         else
         {

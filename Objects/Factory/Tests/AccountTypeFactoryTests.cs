@@ -29,6 +29,25 @@ public class AccountTypeFactoryTests
     }
 
     [Fact]
+    public void FreeAccount_HasProfessionalFeatureAccess()
+    {
+        var functions = AccountTypeFactory.GetFunctionNamesForAccountType("Free");
+
+        foreach (var functionName in new[]
+        {
+            "call_penetration_expert",
+            "call_live_penetration_expert",
+            "search_metasploit_modules",
+            "get_metasploit_module_info",
+            "run_metasploit",
+            "interact_msfconsole",
+        })
+        {
+            Assert.Contains(functionName, functions, StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
     public void CheckUserFuncPermissions_AllowsExecuteQueryMemory_ForGodAccount()
     {
         var user = new UserInfo
