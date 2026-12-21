@@ -114,6 +114,7 @@ namespace NetworkMonitor.Connection
         private string _serviceServer = $"monitorsrv.{AppConstants.AppDomain}";
         private string _chatServer = $"chatsrv.{AppConstants.AppDomain}";
         private bool _isChatMode = false;
+        private string _llmTypeMode = "full";
         private int _maxRetries = 3;
         private string _serviceDomain = AppConstants.AppDomain;
         private string _osPlatform = "linux";
@@ -245,6 +246,11 @@ namespace NetworkMonitor.Connection
         public int RetryDelayMilliseconds { get => _retryDelayMilliseconds; set => _retryDelayMilliseconds = value; }
         public string ChatServer { get => _chatServer; set => _chatServer = value; }
         public bool IsChatMode { get => _isChatMode; set => _isChatMode = value; }
+        /// <summary>
+        /// Selects which LLM runner types the chat UI offers. "full" exposes all
+        /// runner types; "limited" exposes only TurboLLM and ByokLLM.
+        /// </summary>
+        public string LlmTypeMode { get => _llmTypeMode; set => _llmTypeMode = string.IsNullOrWhiteSpace(value) ? "full" : value.Trim(); }
         public string TranscribeAudioUrl { get => _transcribeAudioUrl; set => _transcribeAudioUrl = value; }
         public string NativeLibDir { get => _nativeLibDir; }
         public string AppName { get => _appName; set => _appName = value; }
@@ -348,6 +354,7 @@ namespace NetworkMonitor.Connection
                 _oqsProviderPathReadOnly = OqsProviderPath;
                 LoadChromium = bool.TryParse(config["LoadChromium"], out bool loadChromium) ? loadChromium : false;
                 IsChatMode = bool.TryParse(config["IsChatMode"], out bool isChatMode) ? isChatMode : false;
+                LlmTypeMode = config["LlmTypeMode"] ?? "full";
 
                 CmdReturnDataLineLimit = int.TryParse(config["CmdReturnDataLineLimit"], out int cmdReturnDataLineLimit) ? cmdReturnDataLineLimit : 100;
                 RetryDelayMilliseconds = int.TryParse(config["RetryDelayMilliseconds"], out int retryDelayMilliseconds) ? retryDelayMilliseconds : 10000;
