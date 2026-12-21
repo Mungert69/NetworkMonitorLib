@@ -506,7 +506,7 @@ namespace NetworkMonitor.Utils.Helpers
             mlParams.PromptCacheDiscountFraction = decimal.TryParse(_config["PromptCacheDiscountFraction"], out var d) ? d : 0.90m;
             mlParams.MaxFunctionCallsInARow = int.TryParse(_config["MaxFunctionCallsInARow"], out int maxFuncCalls) ? maxFuncCalls : 10;
             mlParams.CompletionCostMultiplier = decimal.TryParse(_config["CompletionCostMultiplier"], out var k) ? k : 8.00m;
-            mlParams.DefaultAgentLocation = _config.GetValue<string>("DefaultAgentLocation") ?? "Scanner - EU";
+            mlParams.DefaultAgentLocation = _config.GetValue<string>("DefaultAgentLocation") ?? "";
             mlParams.LlmReasoningEffort = LlmReasoningEfforts.Normalize(_config.GetValue<string>("LlmReasoningEffort"));
             mlParams.LlmTemperature = ParseNullableDouble(_config.GetValue<string>("LlmTemperature"));
             mlParams.LlmTopP = ParseNullableDouble(_config.GetValue<string>("LlmTopP"));

@@ -200,53 +200,55 @@ namespace NetworkMonitor.Objects.Repository
         {
             var result = new ResultObj();
             // Check if user selected a processor based on agent_location
-            if (agentLocation == "") return new ResultObj { Success = false, Message = $" Error : You must set agent_location" };
+            if (string.IsNullOrWhiteSpace(agentLocation)) return new ResultObj { Success = false, Message = PlanFeedbackConstants.AgentLocationRequired };
             var selectedProcessor = _processorList
-                .FirstOrDefault(p => p.Location == agentLocation);
-            if (selectedProcessor == null) return new ResultObj { Success = false, Message = $" Error : There is no agent with agent_location {agentLocation} . You need to check what agents you have available before trying again." };
-            if (selectedProcessor.Owner != userId) return new ResultObj { Success = false, Message = $" Error : You do not own this agent. Consider installing your own agent. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent." };
-            if (!selectedProcessor.IsEnabled) return new ResultObj { Success = false, Message = $" Error : The agent is not enabled. If you are unabled to re-enable the agent consider installing a new agent. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent." };
-            if (selectedProcessor.Load > selectedProcessor.MaxLoad) return new ResultObj { Success = false, Message = $" Error : The agent is over max load. Consider installing a new agent to share the load. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent." };
-            if (!selectedProcessor.IsPrivate) return new ResultObj { Success = false, Message = $" Error : The agent is a system agent and is not avaiable for this command. Consider installing your own agent. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent." };
-            if (selectedProcessor.DisabledCommands.Contains(command)) return new ResultObj { Success = false, Message = $" Error : The agent is unabled to run the {command} command. Consider installing your own agent with the {command} command enabled. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent." };
+                .FirstOrDefault(p => string.Equals(p.Location, agentLocation, StringComparison.OrdinalIgnoreCase));
+            if (selectedProcessor == null) return new ResultObj { Success = false, Message = string.Format(PlanFeedbackConstants.AgentNotFoundForLocation, agentLocation) };
+            if (selectedProcessor.Owner != userId) return new ResultObj { Success = false, Message = string.Format(PlanFeedbackConstants.AgentNotOwned, AppConstants.FrontendUrl) };
+            if (!selectedProcessor.IsEnabled) return new ResultObj { Success = false, Message = string.Format(PlanFeedbackConstants.AgentNotEnabled, AppConstants.FrontendUrl) };
+            if (selectedProcessor.Load > selectedProcessor.MaxLoad) return new ResultObj { Success = false, Message = string.Format(PlanFeedbackConstants.AgentOverMaxLoad, AppConstants.FrontendUrl) };
+            if (!selectedProcessor.IsPrivate) return new ResultObj { Success = false, Message = string.Format(PlanFeedbackConstants.SystemAgentUnavailableForCommand, AppConstants.FrontendUrl) };
+            if (selectedProcessor.DisabledCommands != null && selectedProcessor.DisabledCommands.Contains(command, StringComparer.OrdinalIgnoreCase))
+                return new ResultObj { Success = false, Message = string.Format(PlanFeedbackConstants.AgentCannotRunCommand, command, AppConstants.FrontendUrl) };
             return new ResultObj { Success = true, Message = selectedProcessor.AppID };
         }
 
         public string GetNextProcessorAppIDThatCanRunCommand(string command, string agentLocation, string userId)
         {
-            // Check if user selected a processor based on agent_location
             var selectedProcessor = _processorList
-                .FirstOrDefault(p => p.Location == agentLocation && p.IsEnabled && p.Load < p.MaxLoad);
+                .FirstOrDefault(p => !string.IsNullOrWhiteSpace(agentLocation)
+                    && string.Equals(p.Location, agentLocation, StringComparison.OrdinalIgnoreCase));
 
             if (selectedProcessor != null)
             {
                 // Check if the selected processor is a system processor or owned by the user
-                if (!selectedProcessor.IsPrivate || selectedProcessor.Owner == userId)
+                if (selectedProcessor.IsEnabled && selectedProcessor.Load < selectedProcessor.MaxLoad
+                    && (!selectedProcessor.IsPrivate || selectedProcessor.Owner == userId)
+                    && (selectedProcessor.DisabledCommands == null
+                        || !selectedProcessor.DisabledCommands.Contains(command, StringComparer.OrdinalIgnoreCase)))
                 {
-                    // Check if the command is not disabled for the selected processor
-                    if (selectedProcessor.DisabledCommands == null || !selectedProcessor.DisabledCommands.Contains(command))
-                    {
-                        //selectedProcessor.Load++;
-                        return selectedProcessor.AppID;
-                    }
+                    return selectedProcessor.AppID;
                 }
             }
 
-            // If the selected processor cannot be used, find the next available system processor
+            // No usable explicit location (or no location supplied): choose an accessible
+            // processor that actually has the capability. Include user-owned processors so
+            // restrictions on shared/system processors do not hide the user's own agent.
             var availableProcessors = _processorList
-                .Where(p => p.IsEnabled && !p.IsPrivate && p.Load < p.MaxLoad &&
-                            (p.DisabledCommands == null || !p.DisabledCommands.Contains(command)))
-                .OrderBy(p => p.Load)
+                .Where(p => p.IsEnabled && p.Load < p.MaxLoad
+                    && (!p.IsPrivate || p.Owner == userId)
+                    && (p.DisabledCommands == null
+                        || !p.DisabledCommands.Contains(command, StringComparer.OrdinalIgnoreCase)))
+                .OrderByDescending(p => p.IsPrivate && p.Owner == userId)
+                .ThenBy(p => p.Load)
                 .ToList();
 
             if (availableProcessors.Count == 0)
             {
-                return "Error"; // No processor available
+                return "Error";
             }
 
-            var nextAvailableProcessor = availableProcessors.First();
-            //nextAvailableProcessor.Load++;
-            return nextAvailableProcessor.AppID;
+            return availableProcessors.First().AppID;
         }
 
         public ConcurrentBag<ProcessorObj> ConcurrentProcessorList { get => _processorList; set => _processorList = value; }

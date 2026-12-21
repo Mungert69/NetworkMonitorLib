@@ -13,6 +13,41 @@ namespace NetworkMonitor.Objects
         /// </summary>
         public const string RetentionLimitedStatusMarker = "Response data older than";
 
+        // Processor capability guidance messages. These keep the system-agent
+        // restrictions data-driven (DisabledCommands/DisabledEndPointTypes) and
+        // guide users to their own agent when shared agents cannot run a tool.
+        public const string AgentLocationRequired = "Error : You must set agent_location";
+        // Original: $" Error : There is no agent with agent_location {agentLocation} . You need to check what agents you have available before trying again."
+        public const string AgentNotFoundForLocation =
+            "Error : There is no agent with agent_location {0} . You need to check what agents you have available before trying again.";
+        // Original: $" Error : You do not own this agent. Consider installing your own agent. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent."
+        public const string AgentNotOwned =
+            "Error : You do not own this agent. Consider installing your own agent. Follow the instructions at {0}/download to download and install your own agent.";
+        // Original: $" Error : The agent is not enabled. If you are unabled to re-enable the agent consider installing a new agent. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent."
+        public const string AgentNotEnabled =
+            "Error : The agent is not enabled. If you are unable to re-enable the agent consider installing a new agent. Follow the instructions at {0}/download to download and install your own agent.";
+        // Original: $" Error : The agent is over max load. Consider installing a new agent to share the load. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent."
+        public const string AgentOverMaxLoad =
+            "Error : The agent is over max load. Consider installing a new agent to share the load. Follow the instructions at {0}/download to download and install your own agent.";
+        // Original: $" Error : The agent is a system agent and is not avaiable for this command. Consider installing your own agent. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent."
+        public const string SystemAgentUnavailableForCommand =
+            "Error : The agent is a system agent and is not available for this command. Consider installing your own agent. Follow the instructions at {0}/download to download and install your own agent.";
+        // Original: $" Error : The agent is unabled to run the {command} command. Consider installing your own agent with the {command} command enabled. Follow the instructions at {AppConstants.FrontendUrl}/download to download and install your own agent."
+        public const string AgentCannotRunCommand =
+            "Error : The agent is unable to run the {0} command. Consider installing your own agent with the {0} command enabled. Follow the instructions at {1}/download to download and install your own agent.";
+        // Original: $"Nether the requested agent {agentLocation} or any other agents are available to run {config.CommandName}"
+        public const string NoAccessibleAgentForCommand =
+            "Error : No accessible agent can run {0}. This capability requires your own authorized agent. Install or authorize your own agent from {1}/download, select its agent_location, and try again.";
+        // Original: $" Error - Failed to add Host - All Processors are busy. Please contact support support@{AppConstants.AppDomain}"
+        public const string NoProcessorForEndpoint =
+            "Error - Failed to add Host - No system agent can run endpoint type {0}. Select your own agent with agent_location, or install/authorize your own agent from {1}/download.";
+        // Original: $"Error - End Point Type {monitorIP.EndPointType} is not available to Agent ID {monitorIP.AppID} . Try a different Agent ID or a different End Point Type"
+        public const string EndpointNotAvailableForAgentId =
+            "Error - End Point Type {0} is not available to Agent ID {1}. Select an agent that supports {0}, or install/authorize your own agent from {2}/download.";
+        // Original: $"Error - End Point Type {monitorIP.EndPointType} is not available to Agent Location {monitorIP.AgentLocation} . Try a different Agent Location or a different End Point Type"
+        public const string EndpointNotAvailableForAgentLocation =
+            "Error - End Point Type {0} is not available to Agent Location {1}. Select an agent location that supports {0}, or install/authorize your own agent from {2}/download.";
+
         // Original: "Error : User " + userInfo.Name + " has reached the host limit of " + userInfo.HostLimit + " . Upgrade your subscription for only $1 a month to monitor up to 100 hosts."
         public const string HostLimitReachedForUser =
             "Error : User {0} has reached the host limit of {1} . You can remove or hide hosts to stay within the limit.";

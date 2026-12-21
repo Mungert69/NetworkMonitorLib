@@ -181,4 +181,75 @@ public class ProcessorStateTests
         Assert.NotNull(processor);
         Assert.Equal(1, processor!.Load);
     }
+
+    [Fact]
+    public void GetNextProcessorAppIDThatCanRunCommand_WithoutLocation_UsesCapableUserAgent()
+    {
+        var state = CreateState(new[]
+        {
+            new ProcessorObj
+            {
+                AppID = "S1", Location = "Scanner - EU", IsEnabled = true, IsPrivate = false,
+                DisabledCommands = new List<string> { "nmap" }
+            },
+            new ProcessorObj
+            {
+                AppID = "U1", Location = "my-agent", IsEnabled = true, IsPrivate = true,
+                Owner = "user", DisabledCommands = new List<string>()
+            },
+            new ProcessorObj
+            {
+                AppID = "U2", Location = "other-agent", IsEnabled = true, IsPrivate = true,
+                Owner = "other-user", DisabledCommands = new List<string>()
+            },
+        });
+
+        var selected = state.GetNextProcessorAppIDThatCanRunCommand("nmap", "", "user");
+
+        Assert.Equal("U1", selected);
+    }
+
+    [Fact]
+    public void GetNextProcessorAppIDThatCanRunCommand_DisabledSystemLocation_FallsBackToCapableUserAgent()
+    {
+        var state = CreateState(new[]
+        {
+            new ProcessorObj
+            {
+                AppID = "S1", Location = "Scanner - EU", IsEnabled = true, IsPrivate = false,
+                DisabledCommands = new List<string> { "nmap" }
+            },
+            new ProcessorObj
+            {
+                AppID = "U1", Location = "my-agent", IsEnabled = true, IsPrivate = true,
+                Owner = "user", DisabledCommands = new List<string>()
+            },
+        });
+
+        var selected = state.GetNextProcessorAppIDThatCanRunCommand("nmap", "Scanner - EU", "user");
+
+        Assert.Equal("U1", selected);
+    }
+
+    [Fact]
+    public void GetNextProcessorAppIDThatCanRunCommand_NoCapableAgent_ReturnsError()
+    {
+        var state = CreateState(new[]
+        {
+            new ProcessorObj
+            {
+                AppID = "S1", Location = "Scanner - EU", IsEnabled = true, IsPrivate = false,
+                DisabledCommands = new List<string> { "nmap" }
+            },
+            new ProcessorObj
+            {
+                AppID = "U1", Location = "my-agent", IsEnabled = true, IsPrivate = true,
+                Owner = "user", DisabledCommands = new List<string> { "nmap" }
+            },
+        });
+
+        var selected = state.GetNextProcessorAppIDThatCanRunCommand("nmap", "", "user");
+
+        Assert.Equal("Error", selected);
+    }
 }

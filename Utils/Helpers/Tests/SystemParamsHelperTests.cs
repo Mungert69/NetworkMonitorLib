@@ -169,6 +169,22 @@ public class SystemParamsHelperTests
     }
 
     [Fact]
+    public void GetMLParams_DefaultAgentLocationIsEmptyWhenNotConfigured()
+    {
+        var helper = CreateHelper(null, out var envPath);
+
+        try
+        {
+            var mlParams = helper.GetMLParams();
+            Assert.Equal("", mlParams.DefaultAgentLocation);
+        }
+        finally
+        {
+            File.Delete(envPath);
+        }
+    }
+
+    [Fact]
     public void GetMLParams_DisablesCpuUsageMonitorByDefault()
     {
         var helper = CreateHelper(null, out var envPath);
