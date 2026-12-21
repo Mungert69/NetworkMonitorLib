@@ -226,13 +226,17 @@ public class PrintPropertiesAsJsonTests
             IsEnabled = true,
             Load = 10,
             MaxLoad = 100,
-            SendAgentDownAlert = true
+            SendAgentDownAlert = true,
+            IsActive = true,
+            LastSeenAtUtc = new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc)
         };
         processor.DisabledCommands = new List<string> { "nmap" };
 
         var json = PrintPropertiesAsJson.PrintAgentProperties(processor, detail: true, llmRunnerType: "TurboLLM");
 
         Assert.Contains("\"agent_location\" : \"Scanner - EU\"", json);
+        Assert.Contains("\"is_active\" : true", json);
+        Assert.Contains("\"last_seen_at_utc\" : \"2026-12-21T12:00:00.0000000Z\"", json);
         Assert.Contains("\"available_functions\" : ", json);
         Assert.DoesNotContain("call_security_expert", json);
         Assert.Contains("call_penetration_expert", json);

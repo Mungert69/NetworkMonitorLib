@@ -304,9 +304,15 @@ namespace NetworkMonitor.Objects
         public string Owner { get => _owner; set => _owner = value; }
         public DateTime LastAccessDate { get => _lastAccessDate; set => _lastAccessDate = value; }
         /// <summary>
-        /// Last time the Data service received a data message attempt from this processor.
+        /// Last time the Data service received a valid data message or processor registration.
         /// </summary>
         public DateTime? LastSeenAtUtc { get => _lastSeenAtUtc; set => _lastSeenAtUtc = value; }
+        /// <summary>
+        /// True when LastSeenAtUtc is inside the configured active window. This is populated
+        /// from the database at discovery/selection time and is not persisted.
+        /// </summary>
+        [NotMapped]
+        public bool IsActive { get; set; } = false;
         public bool SendAgentDownAlert { get => _sendAgentDownAlert; set => _sendAgentDownAlert = value; }
         public string RabbitHost { get => _rabbitHost; set => _rabbitHost = value; }
         public ushort RabbitPort { get => _rabbitPort; set => _rabbitPort = value; }

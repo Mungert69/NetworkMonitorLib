@@ -36,11 +36,24 @@ namespace NetworkMonitor.Objects
         public const string AgentCannotRunCommand =
             "Error : The agent is unable to run the {0} command. Consider installing your own agent with the {0} command enabled. Follow the instructions at {1}/download to download and install your own agent.";
         // Original: $"Nether the requested agent {agentLocation} or any other agents are available to run {config.CommandName}"
+        // Previous: "Error : No accessible agent can run {0}. This capability requires your own authorized agent. Install or authorize your own agent from {1}/download, select its agent_location, and try again."
         public const string NoAccessibleAgentForCommand =
-            "Error : No accessible agent can run {0}. This capability requires your own authorized agent. Install or authorize your own agent from {1}/download, select its agent_location, and try again.";
+            "Error : No active agent can run {0}. This capability requires your own authorized agent. Start or reconnect your agent, or install/authorize your own agent from {1}/download, select its agent_location, and try again.";
+        // Previous: "Error - Failed to add Host - No system agent can run endpoint type {0}. Select your own agent with agent_location, or install/authorize your own agent from {1}/download."
         // Original: $" Error - Failed to add Host - All Processors are busy. Please contact support support@{AppConstants.AppDomain}"
         public const string NoProcessorForEndpoint =
-            "Error - Failed to add Host - No system agent can run endpoint type {0}. Select your own agent with agent_location, or install/authorize your own agent from {1}/download.";
+            "Error - Failed to add Host - No active agent can run endpoint type {0}. Select your own agent with agent_location, or start/reconnect/install your own agent from {1}/download.";
+        // Previous: literal in CmdFunctionHandler validate: " Warning : agent {agentLocation} could not run command {config.CommandName} so the agent location was swapped to {newAgentLocation} which can. "
+        public const string AgentLocationSwapped =
+            " Warning : agent {0} could not run command {1} so the agent location was swapped to {2} which can. ";
+        public const string AgentOfflineForLocation =
+            "Error : Agent \"{0}\" was last seen {1} and appears offline. Start or reconnect it, or select another active agent.";
+        public const string AgentOfflineForAgentId =
+            "Error - Agent ID {0} was last seen {1} and appears offline. Start or reconnect it, or select another active agent.";
+        public const string AgentNeverSeen =
+            "Error : Agent \"{0}\" has no recorded activity and appears offline. Start or reconnect it, or select another active agent.";
+        public const string AgentNeverSeenById =
+            "Error - Agent ID {0} has no recorded activity and appears offline. Start or reconnect it, or select another active agent.";
         // Original: $"Error - End Point Type {monitorIP.EndPointType} is not available to Agent ID {monitorIP.AppID} . Try a different Agent ID or a different End Point Type"
         public const string EndpointNotAvailableForAgentId =
             "Error - End Point Type {0} is not available to Agent ID {1}. Select an agent that supports {0}, or install/authorize your own agent from {2}/download.";

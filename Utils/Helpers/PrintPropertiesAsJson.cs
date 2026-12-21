@@ -202,6 +202,20 @@ public class PrintPropertiesAsJson
 
         output.Append("{");
         output.Append("\"agent_location\" : \"").Append(processorObj.Location).Append("\", ");
+        output.Append("\"is_active\" : ").Append(processorObj.IsActive ? "true" : "false").Append(", ");
+        if (processorObj.LastSeenAtUtc.HasValue)
+        {
+            var lastSeenUtc = processorObj.LastSeenAtUtc.Value.Kind == DateTimeKind.Utc
+                ? processorObj.LastSeenAtUtc.Value
+                : DateTime.SpecifyKind(processorObj.LastSeenAtUtc.Value, DateTimeKind.Utc);
+            output.Append("\"last_seen_at_utc\" : \"")
+                .Append(lastSeenUtc.ToString("O"))
+                .Append("\", ");
+        }
+        else
+        {
+            output.Append("\"last_seen_at_utc\" : null, ");
+        }
 
         if (detail)
         {
