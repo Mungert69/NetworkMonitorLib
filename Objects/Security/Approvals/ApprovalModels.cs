@@ -58,6 +58,7 @@ public sealed class SecuritySettings
     public int SchemaVersion { get; set; } = 1;
     public SecurityLevel Level { get; set; } = SecurityLevel.None;
     public SecurityDefaults Defaults { get; set; } = new();
+    public HighAuthSettings HighAuth { get; set; } = new();
     public bool AllowTypeWideCodeApproval { get; set; }
     public List<ApprovalRule> Approvals { get; set; } = new();
 
@@ -74,6 +75,16 @@ public sealed class SecurityDefaults
     public DefaultApprovalScope CodeCreationScope { get; set; } = DefaultApprovalScope.Exact;
     public ApprovalLifetime Lifetime { get; set; } = ApprovalLifetime.UntilRevoked;
     public int PromptTimeoutSeconds { get; set; } = 120;
+}
+
+public sealed class HighAuthSettings
+{
+    public string BrokerUrl { get; set; } = string.Empty;
+    public string BrokerJwksUrl { get; set; } = string.Empty;
+    public string BrokerPublicKeyPem { get; set; } = string.Empty;
+    public string EnrollmentKey { get; set; } = string.Empty;
+    public int TimeoutSeconds { get; set; } = 8;
+    public int BrokerClockSkewSeconds { get; set; } = 120;
 }
 
 public sealed class ApprovalRule
@@ -103,6 +114,7 @@ public sealed class SensitiveOperationRequest
     public string? CallingService { get; set; }
     public string? AgentId { get; set; }
     public string? MessageId { get; set; }
+    public string RequestSessionId { get; set; } = string.Empty;
 }
 
 public sealed class ApprovalPromptRequest

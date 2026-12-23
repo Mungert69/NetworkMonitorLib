@@ -33,6 +33,7 @@ public static class SecuritySettingsValidator
         }
 
         settings.Defaults ??= new SecurityDefaults();
+        settings.HighAuth ??= new HighAuthSettings();
         settings.Approvals ??= new List<ApprovalRule>();
         if (settings.Defaults.PromptTimeoutSeconds <= 0)
         {
