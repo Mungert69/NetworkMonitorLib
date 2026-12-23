@@ -19,6 +19,7 @@ namespace NetworkMonitor.Connection
         List<string> ConnectTypes { get; }
         Task<ResultObj> PublishSourceCode(ProcessorScanDataObj processorScanDataObj);
         Task<ResultObj> PublishConnectList(ProcessorScanDataObj processorScanDataObj);
+        Task<ResultObj> PublishScanProcessorDataObj(ProcessorScanDataObj processorScanDataObj);
         Task PublishAckMessage(ProcessorScanDataObj processorScanDataObj);
         Task<ResultObj> Setup();
         Task PublishMeasurementCatalogue() => Task.CompletedTask;
@@ -291,6 +292,23 @@ namespace NetworkMonitor.Connection
                 result.Message = $"Error : unable to publish connect list. Error was : {ex.Message}";
             }
 
+            return result;
+        }
+
+        public async Task<ResultObj> PublishScanProcessorDataObj(ProcessorScanDataObj processorScanDataObj)
+        {
+            var result = new ResultObj();
+            try
+            {
+                await _rabbitRepo.PublishAsync<ProcessorScanDataObj>(processorScanDataObj.CallingService, processorScanDataObj);
+                result.Success = true;
+                result.Message = $" Success : published message with MessageID {processorScanDataObj.MessageID} output : {processorScanDataObj.ScanCommandOutput}";
+            }
+            catch (Exception ex)
+            {
+                result.Success = false;
+                result.Message = $" Error : could not publish message with MessageID {processorScanDataObj.MessageID} output : {processorScanDataObj.ScanCommandOutput} . Error was : {ex.Message}";
+            }
             return result;
         }
 

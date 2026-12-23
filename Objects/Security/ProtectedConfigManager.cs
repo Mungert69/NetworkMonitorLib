@@ -66,7 +66,58 @@ namespace NetworkMonitor.Security
             }
 
             var snapshotJson = snapshotNode.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+            var prefix = _fileRepo.PrefixPath;
+            if (!string.IsNullOrWhiteSpace(prefix))
+            {
+                var appSettingsPath = AppSettingsJsonFile.GetPath(prefix);
+                await AppSettingsJsonFile.UpdateAsync(appSettingsPath, existing =>
+                {
+                    PreserveSecuritySectionFromConfiguration(existing);
+                    MergeSnapshotPreservingUnknown(existing, snapshotNode);
+                    return existing;
+                }, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+
             await _fileRepo.SaveStateStringAsync("appsettings.json", snapshotJson).ConfigureAwait(false);
+        }
+
+        private void PreserveSecuritySectionFromConfiguration(JsonObject target)
+        {
+            if (target.ContainsKey("Security")) return;
+            try
+            {
+                var section = _config.GetSection("Security");
+                if (!section.Exists()) return;
+                var bound = section.Get<SecuritySettings>();
+                if (bound == null) return;
+                var node = JsonSerializer.SerializeToNode(bound, SecurityJson.Options) as JsonObject;
+                if (node != null)
+                {
+                    target["Security"] = node;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Unable to preserve Security configuration section while saving appsettings.json.");
+            }
+        }
+
+        private static void MergeSnapshotPreservingUnknown(JsonObject target, JsonObject snapshot)
+        {
+            foreach (var property in snapshot)
+            {
+                if (property.Value is JsonObject sourceObject &&
+                    target.TryGetPropertyValue(property.Key, out var existingValue) &&
+                    existingValue is JsonObject targetObject)
+                {
+                    MergeSnapshotPreservingUnknown(targetObject, sourceObject);
+                }
+                else
+                {
+                    target[property.Key] = property.Value?.DeepClone();
+                }
+            }
         }
 
         private static void SetJsonPathValue(JsonObject root, string path, string value)
