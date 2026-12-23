@@ -2,6 +2,7 @@ namespace NetworkMonitor.Objects;
 
 public static class AppConstants
 {
+    public const string AgentDownloadUrl = "https://readyforquantum.com/download/";
 
 
 #if DEV

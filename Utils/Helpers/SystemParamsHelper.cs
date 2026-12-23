@@ -154,7 +154,7 @@ namespace NetworkMonitor.Utils.Helpers
             systemParams.SystemUser = _config.GetValue<string>("SystemUser") ?? "support";
             systemParams.MailServer = _config.GetValue<string>("MailServer") ?? $"mail.{AppConstants.MailDomain}";
             systemParams.MailServerPort = _config.GetValue<int?>("MailServerPort") ?? 587;
-            systemParams.ExpireMonths = _config.GetValue<int?>("ExpireMonths") ?? 3;
+            systemParams.ExpireMonths = _config.GetValue<int?>("ExpireMonths") ?? 6;
             systemParams.MailServerUseSSL = _config.GetValue<bool?>("MailServerUseSSL") ?? true;
             systemParams.EmailSendServerName = _config.GetValue<string?>("EmailSendServerName") ?? $"monitorsrv.{AppConstants.MailDomain}";
             systemParams.TrustPilotReviewEmail = _config.GetValue<string>("TrustPilotReviewEmail") ?? "Missing";

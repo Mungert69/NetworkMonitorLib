@@ -490,7 +490,7 @@ namespace NetworkMonitor.Objects.Repository
                             queue: rabbitMQObj.QueueName,
                             durable: true,
                             exclusive: false,
-                            autoDelete: true,
+                            autoDelete: rabbitMQObj.AutoDelete,
                             arguments: args);
 
 

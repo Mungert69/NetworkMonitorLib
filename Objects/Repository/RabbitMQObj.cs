@@ -24,6 +24,7 @@ namespace NetworkMonitor.Objects.Repository
         public string ExchangeName { get => _exchangeName; set => _exchangeName = value; }
         public string QueueName { get => _queueName; set => _queueName = value; }
         public bool UseExplicitQueueName { get; set; }
+        public bool AutoDelete { get; set; } = true;
         // Optional topology objects must not take down mandatory/legacy consumers
         // when the current OAuth token does not yet contain their permissions.
         public bool IsOptional { get; set; }
