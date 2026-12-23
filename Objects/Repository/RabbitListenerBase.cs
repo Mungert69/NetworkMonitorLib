@@ -816,6 +816,15 @@ namespace NetworkMonitor.Objects.Repository
                 return false;
             }
 
+            if (ProcessorBootstrap.IsBootstrapPublisher(CurrentPublisherUserId))
+            {
+                result.Success = false;
+                result.Message += $" Error : {context} AppID '{appId}' is not bound to publisher '{CurrentPublisherUserId}'.";
+                _logger?.LogWarning("Rejected {Context} from bootstrap publisher {PublisherUserId} for AppID {AppId}.",
+                    context, CurrentPublisherUserId, appId);
+                return false;
+            }
+
             bool isDefaultPublisher =
                 allowDefaultPublisher && string.Equals(CurrentPublisherUserId, "default", StringComparison.OrdinalIgnoreCase);
 
