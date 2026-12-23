@@ -109,10 +109,19 @@ public class SecurityApprovalTests
     [InlineData("processorCommand", "Nmap", SensitiveOperationKind.Nmap)]
     [InlineData("processorCommand", "Meta", SensitiveOperationKind.Metasploit)]
     [InlineData("processorCommand", "MetaLive", SensitiveOperationKind.Metasploit)]
-    [InlineData("processorCommand", "Ping", SensitiveOperationKind.NotSensitive)]
+    [InlineData("processorCommand", "Ping", SensitiveOperationKind.ProcessorOperation)]
+    [InlineData("processorCommand", "Busybox", SensitiveOperationKind.ProcessorOperation)]
     [InlineData("processorScan", "", SensitiveOperationKind.Nmap)]
     [InlineData("addCmdProcessor", "Anything", SensitiveOperationKind.CodeCreation)]
     [InlineData("addConnect", "Anything", SensitiveOperationKind.CodeCreation)]
+    [InlineData("deleteCmdProcessor", "MyProcessor", SensitiveOperationKind.ProcessorOperation)]
+    [InlineData("deleteConnect", "MyConnect", SensitiveOperationKind.ProcessorOperation)]
+    [InlineData("getCmdProcessorSource", "MyProcessor", SensitiveOperationKind.ProcessorOperation)]
+    [InlineData("getConnectSource", "MyConnect", SensitiveOperationKind.ProcessorOperation)]
+    [InlineData("getCmdProcessorHelp", "Anyone", SensitiveOperationKind.NotSensitive)]
+    [InlineData("getCmdProcessorList", "", SensitiveOperationKind.NotSensitive)]
+    [InlineData("getConnectList", "", SensitiveOperationKind.NotSensitive)]
+    [InlineData("cancelCommand", "Nmap", SensitiveOperationKind.NotSensitive)]
     public void Classifier_IdentifiesSensitiveOperations(string operation, string type, SensitiveOperationKind expected)
     {
         Assert.Equal(expected, SensitiveOperationClassifier.Classify(operation, type));
@@ -201,6 +210,100 @@ public class SecurityApprovalTests
     }
 
     [Fact]
+    public async Task Medium_AllTypesApproval_AllowsAnyTypeForSameOperation()
+    {
+        var settings = new SecuritySettings
+        {
+            Level = SecurityLevel.Medium,
+            Approvals = new List<ApprovalRule>
+            {
+                new()
+                {
+                    Id = "rule-all",
+                    Operation = "processorCommand",
+                    Type = "*",
+                    Scope = ApprovalScope.AllTypes
+                }
+            }
+        };
+        var prompt = new FakePrompt { Result = ApprovalPromptResult.Deny() };
+        var gate = CreateGate(settings, prompt);
+
+        var busybox = await gate.AuthorizeAsync(new SensitiveOperationRequest
+        {
+            Operation = "processorCommand",
+            Type = "Busybox",
+            Arguments = "ls"
+        });
+        Assert.True(busybox.Allowed);
+        Assert.Equal(0, prompt.Calls);
+
+        var deleteCommand = await gate.AuthorizeAsync(new SensitiveOperationRequest
+        {
+            Operation = "deleteCmdProcessor",
+            Type = "MyProcessor",
+            Arguments = ""
+        });
+
+        Assert.False(deleteCommand.Allowed);
+        Assert.Equal(1, prompt.Calls);
+    }
+
+    [Fact]
+    public async Task Medium_AllTypesApproval_ExpiredPromptsAgain()
+    {
+        var settings = new SecuritySettings
+        {
+            Level = SecurityLevel.Medium,
+            Approvals = new List<ApprovalRule>
+            {
+                new()
+                {
+                    Id = "rule-all",
+                    Operation = "processorCommand",
+                    Type = "*",
+                    Scope = ApprovalScope.AllTypes,
+                    ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+                }
+            }
+        };
+        var prompt = new FakePrompt { Result = ApprovalPromptResult.Deny() };
+        var gate = CreateGate(settings, prompt);
+
+        var decision = await gate.AuthorizeAsync(NmapRequest());
+
+        Assert.False(decision.Allowed);
+        Assert.Equal(1, prompt.Calls);
+    }
+
+    [Fact]
+    public async Task Medium_RememberAllTypes_PersistsWildcardWithoutHash()
+    {
+        var settings = new SecuritySettings { Level = SecurityLevel.Medium };
+        var prompt = new FakePrompt
+        {
+            Result = ApprovalPromptResult.Remember(ApprovalScope.AllTypes, ApprovalLifetime.Days7)
+        };
+        var store = new TestStore(settings);
+        var gate = new SensitiveOperationGate(store, new FakeAuth(), prompt, NullLogger.Instance);
+
+        var decision = await gate.AuthorizeAsync(new SensitiveOperationRequest
+        {
+            Operation = "deleteCmdProcessor",
+            Type = "MyProcessor",
+            Arguments = ""
+        });
+
+        Assert.True(decision.Allowed);
+        Assert.Equal(1, prompt.Calls);
+        var rule = Assert.Single(store.Settings.Approvals);
+        Assert.Equal(ApprovalScope.AllTypes, rule.Scope);
+        Assert.Equal("*", rule.Type);
+        Assert.Null(rule.ArgumentsSha256);
+        Assert.Null(rule.SourceSha256);
+    }
+
+    [Fact]
     public async Task Medium_ExpiredApproval_PromptsAgain()
     {
         var settings = new SecuritySettings
@@ -228,7 +331,7 @@ public class SecurityApprovalTests
     }
 
     [Fact]
-    public async Task Medium_NonSensitiveProcessorCommand_IsAllowedWithoutPrompt()
+    public async Task Medium_NonSensitiveOperation_IsAllowedWithoutPrompt()
     {
         var settings = new SecuritySettings { Level = SecurityLevel.Medium };
         var prompt = new FakePrompt();
@@ -236,13 +339,31 @@ public class SecurityApprovalTests
 
         var decision = await gate.AuthorizeAsync(new SensitiveOperationRequest
         {
-            Operation = "processorCommand",
-            Type = "Ping",
-            Arguments = "localhost"
+            Operation = "getCmdProcessorList",
+            Type = "",
+            Arguments = ""
         });
 
         Assert.True(decision.Allowed);
         Assert.Equal(0, prompt.Calls);
+    }
+
+    [Fact]
+    public async Task Medium_ProcessorCommand_AnyTypePrompts()
+    {
+        var settings = new SecuritySettings { Level = SecurityLevel.Medium };
+        var prompt = new FakePrompt { Result = ApprovalPromptResult.Deny() };
+        var gate = CreateGate(settings, prompt);
+
+        var decision = await gate.AuthorizeAsync(new SensitiveOperationRequest
+        {
+            Operation = "processorCommand",
+            Type = "Busybox",
+            Arguments = "ls"
+        });
+
+        Assert.False(decision.Allowed);
+        Assert.Equal(1, prompt.Calls);
     }
 
     [Fact]
@@ -333,6 +454,50 @@ public class SecurityApprovalTests
         var rule = Assert.Single(store.Settings.Approvals);
         Assert.Equal(ApprovalScope.Exact, rule.Scope);
         Assert.Equal(prompt.LastRequest.Fingerprint, rule.SourceSha256);
+    }
+
+    [Fact]
+    public async Task Extreme_WithRememberedApproval_StillPromptsAndDoesNotPersistNewRule()
+    {
+        var settings = new SecuritySettings
+        {
+            Level = SecurityLevel.Extreme,
+            Approvals = new List<ApprovalRule>
+            {
+                new() { Id = "rule-1", Operation = "processorCommand", Type = "Nmap", Scope = ApprovalScope.Type }
+            }
+        };
+        var prompt = new FakePrompt
+        {
+            Result = ApprovalPromptResult.Remember(ApprovalScope.Type, ApprovalLifetime.UntilRevoked)
+        };
+        var auth = new FakeAuth { Result = SenderAuthenticationResult.Authenticated };
+        var store = new TestStore(settings);
+        var gate = new SensitiveOperationGate(store, auth, prompt, NullLogger.Instance);
+
+        var decision = await gate.AuthorizeAsync(NmapRequest());
+
+        Assert.True(decision.Allowed);
+        Assert.Equal(1, prompt.Calls);
+        Assert.False(prompt.LastRequest!.CanRemember);
+        var onlyRule = Assert.Single(store.Settings.Approvals);
+        Assert.Equal("rule-1", onlyRule.Id);
+        Assert.Equal(0, store.UpdateCount);
+    }
+
+    [Fact]
+    public async Task Extreme_WithUnavailableAuthentication_DeniesWithoutPrompting()
+    {
+        var settings = new SecuritySettings { Level = SecurityLevel.Extreme };
+        var prompt = new FakePrompt { Result = ApprovalPromptResult.AllowOnce() };
+        var auth = new FakeAuth { Result = SenderAuthenticationResult.NotAvailable };
+        var gate = CreateGate(settings, prompt, auth);
+
+        var decision = await gate.AuthorizeAsync(NmapRequest());
+
+        Assert.False(decision.Allowed);
+        Assert.Contains("authentication", decision.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(0, prompt.Calls);
     }
 
     [Fact]

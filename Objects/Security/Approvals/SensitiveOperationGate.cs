@@ -105,7 +105,9 @@ public sealed class SensitiveOperationGate : ISensitiveOperationGate
             return ApprovalDecision.Allow("Security level is None.");
         }
 
-        if (settings.Level == SecurityLevel.High)
+        var isExtreme = settings.Level == SecurityLevel.Extreme;
+
+        if (settings.Level == SecurityLevel.High || isExtreme)
         {
             SenderAuthenticationResult authResult;
             try
@@ -127,13 +129,21 @@ public sealed class SensitiveOperationGate : ISensitiveOperationGate
         }
 
         var now = _timeProvider.GetUtcNow();
-        var matchedRule = SecurityPolicyEvaluator.FindMatchingApproval(settings, request, now);
-        if (matchedRule != null)
+        if (!isExtreme)
         {
-            _logger.LogInformation("Allowed sensitive operation {Operation}/{Type} using remembered approval {RuleId} (scope {Scope}).",
-                request.Operation, request.Type, matchedRule.Id, matchedRule.Scope);
-            await TouchApprovalAsync(matchedRule, now, cancellationToken).ConfigureAwait(false);
-            return ApprovalDecision.Allow("Remembered approval matched.", matchedRule);
+            var matchedRule = SecurityPolicyEvaluator.FindMatchingApproval(settings, request, now);
+            if (matchedRule != null)
+            {
+                _logger.LogInformation("Allowed sensitive operation {Operation}/{Type} using remembered approval {RuleId} (scope {Scope}).",
+                    request.Operation, request.Type, matchedRule.Id, matchedRule.Scope);
+                await TouchApprovalAsync(matchedRule, now, cancellationToken).ConfigureAwait(false);
+                return ApprovalDecision.Allow("Remembered approval matched.", matchedRule);
+            }
+        }
+        else
+        {
+            _logger.LogInformation("Extreme security requires an approval prompt for {Operation}/{Type}; remembered approvals are ignored.",
+                request.Operation, request.Type);
         }
 
         var effectiveType = SensitiveOperationClassifier.NormalizeType(request.Operation, request.Type);
@@ -141,7 +151,7 @@ public sealed class SensitiveOperationGate : ISensitiveOperationGate
         var defaultScope = kind == SensitiveOperationKind.CodeCreation
             ? settings.Defaults.CodeCreationScope
             : settings.Defaults.RuntimeCommandScope;
-        var canRemember = defaultScope != DefaultApprovalScope.AskEveryTime;
+        var canRemember = !isExtreme && defaultScope != DefaultApprovalScope.AskEveryTime;
         if (kind == SensitiveOperationKind.CodeCreation &&
             !settings.AllowTypeWideCodeApproval &&
             defaultScope == DefaultApprovalScope.Type)
@@ -185,11 +195,16 @@ public sealed class SensitiveOperationGate : ISensitiveOperationGate
                 _logger.LogInformation("Allowed sensitive operation {Operation}/{Type} once.", request.Operation, request.Type);
                 return ApprovalDecision.Allow("Approved once by user.");
 
+            case ApprovalPromptOutcome.Remember when isExtreme:
+                _logger.LogInformation("Allowed sensitive operation {Operation}/{Type} once (Extreme mode does not remember approvals).",
+                    request.Operation, request.Type);
+                return ApprovalDecision.Allow("Approved once by user.");
+
             case ApprovalPromptOutcome.Remember:
             {
                 var scope = promptResult.Scope;
                 if (kind == SensitiveOperationKind.CodeCreation &&
-                    scope == ApprovalScope.Type &&
+                    (scope == ApprovalScope.Type || scope == ApprovalScope.AllTypes) &&
                     !settings.AllowTypeWideCodeApproval)
                 {
                     scope = ApprovalScope.Exact;
@@ -262,9 +277,11 @@ public sealed class SensitiveOperationGate : ISensitiveOperationGate
         {
             Id = Guid.NewGuid().ToString("N"),
             Operation = SensitiveOperationClassifier.NormalizeOperation(request.Operation),
-            Type = effectiveType,
+            Type = scope == ApprovalScope.AllTypes ? "*" : effectiveType,
             Scope = scope,
-            Summary = SensitiveOperationDisplay.Summarize(request),
+            Summary = scope == ApprovalScope.AllTypes
+                ? $"{SensitiveOperationClassifier.NormalizeOperation(request.Operation)} · all types"
+                : SensitiveOperationDisplay.Summarize(request),
             CreatedAt = now,
             LastUsedAt = now,
             UseCount = 1,

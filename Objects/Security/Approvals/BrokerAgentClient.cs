@@ -129,7 +129,11 @@ public sealed class BrokerAgentClient : IBrokerAgentRegistrationService
     {
         var settings = await _store.GetAsync(cancellationToken).ConfigureAwait(false);
         var high = settings.HighAuth;
-        if (high == null || string.IsNullOrWhiteSpace(high.BrokerUrl)) return;
+        if (high == null || string.IsNullOrWhiteSpace(high.BrokerUrl))
+        {
+            _logger.LogDebug("Broker agent registration skipped because Security:HighAuth:BrokerUrl is not configured.");
+            return;
+        }
 
         var agentId = EffectiveAgentId();
         if (string.IsNullOrWhiteSpace(agentId))
@@ -202,6 +206,7 @@ public sealed class BrokerAgentClient : IBrokerAgentRegistrationService
         var high = settings.HighAuth;
         if (high == null || string.IsNullOrWhiteSpace(high.BrokerUrl))
         {
+            _logger.LogWarning("High sender authentication failed: Security:HighAuth:BrokerUrl is not configured.");
             return SenderAuthenticationResult.NotAvailable;
         }
 
@@ -217,17 +222,24 @@ public sealed class BrokerAgentClient : IBrokerAgentRegistrationService
             await RegisterIfConfiguredAsync(null, cancellationToken).ConfigureAwait(false);
         }
 
-        var requestId = Base64Url(RandomNumberGenerator.GetBytes(16));
-        var nonce = Base64Url(RandomNumberGenerator.GetBytes(16));
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var signaturePayload = BrokerAssertionProtocol.BuildCheckPayload(agentId, requestId, nonce, timestamp);
-        var signature = _identity.SignBase64(signaturePayload);
+            var requestId = Base64Url(RandomNumberGenerator.GetBytes(16));
+            var nonce = Base64Url(RandomNumberGenerator.GetBytes(16));
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var signaturePayload = BrokerAssertionProtocol.BuildCheckPayload(agentId, requestId, nonce, timestamp);
+            var signature = _identity.SignBase64(signaturePayload);
 
-        try
-        {
-            var baseUrl = high.BrokerUrl.TrimEnd('/');
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/v1/agents/authorize/check");
-            var body = new { agentId, requestId, nonce, timestamp };
+            try
+            {
+                var baseUrl = high.BrokerUrl.TrimEnd('/');
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/v1/agents/authorize/check");
+                var body = new
+                {
+                    agentId,
+                    requestingUserId = operationRequest.RequestingUserId ?? string.Empty,
+                    requestId,
+                    nonce,
+                    timestamp
+                };
             request.Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
             request.Headers.TryAddWithoutValidation("X-Agent-Signature", signature);
 
@@ -444,23 +456,52 @@ public sealed class HighSenderAuthenticationVerifier : ISenderAuthenticationVeri
 {
     private readonly ILocalChatTrustService _localChatTrust;
     private readonly BrokerSenderAuthenticationVerifier _brokerVerifier;
+    private readonly string _localOwnerUserId;
+    private readonly ILogger? _logger;
 
     public HighSenderAuthenticationVerifier(
         ILocalChatTrustService localChatTrust,
-        BrokerSenderAuthenticationVerifier brokerVerifier)
+        BrokerSenderAuthenticationVerifier brokerVerifier,
+        NetConnectConfig? netConfig = null,
+        ILogger? logger = null)
     {
         _localChatTrust = localChatTrust ?? throw new ArgumentNullException(nameof(localChatTrust));
         _brokerVerifier = brokerVerifier ?? throw new ArgumentNullException(nameof(brokerVerifier));
+        _localOwnerUserId = netConfig?.Owner?.Trim() ?? string.Empty;
+        _logger = logger;
     }
 
     public async Task<SenderAuthenticationResult> AuthenticateAsync(
         SensitiveOperationRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (_localChatTrust.VerifyRequest(request.RequestSessionId))
+        // The LLM function-call object may not retain the original request session ID,
+        // but it does carry the signed authenticated user. While a local device High
+        // session is active, allow commands for the agent owner only. Public/shared
+        // agents deliberately fail this check until an explicit sharing policy exists.
+        var requesterMatchesOwner =
+            !string.IsNullOrWhiteSpace(request.RequestingUserId) &&
+            !string.IsNullOrWhiteSpace(_localOwnerUserId) &&
+            string.Equals(request.RequestingUserId.Trim(), _localOwnerUserId, StringComparison.OrdinalIgnoreCase);
+
+        if (requesterMatchesOwner && _localChatTrust.VerifyRequest(request.RequestSessionId))
         {
             return SenderAuthenticationResult.Authenticated;
         }
+
+        if (requesterMatchesOwner && _localChatTrust.IsHighSessionActive)
+        {
+            _logger?.LogInformation("High sender auth matched active local device session for owner {UserId}.", _localOwnerUserId);
+            return SenderAuthenticationResult.Authenticated;
+        }
+
+        if (_localChatTrust.IsHighSessionActive && !requesterMatchesOwner)
+        {
+            _logger?.LogWarning(
+                "Local High session is active, but requesting user '{RequestingUserId}' does not match local agent owner '{OwnerUserId}'. Falling back to broker verification.",
+                request.RequestingUserId, _localOwnerUserId);
+        }
+
         return await _brokerVerifier.AuthenticateAsync(request, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -14,7 +14,11 @@ public static class SensitiveOperationClassifier
         return operation.Equals("processorScan", StringComparison.OrdinalIgnoreCase)
             || operation.Equals("processorCommand", StringComparison.OrdinalIgnoreCase)
             || operation.Equals("addCmdProcessor", StringComparison.OrdinalIgnoreCase)
-            || operation.Equals("addConnect", StringComparison.OrdinalIgnoreCase);
+            || operation.Equals("addConnect", StringComparison.OrdinalIgnoreCase)
+            || operation.Equals("deleteCmdProcessor", StringComparison.OrdinalIgnoreCase)
+            || operation.Equals("deleteConnect", StringComparison.OrdinalIgnoreCase)
+            || operation.Equals("getCmdProcessorSource", StringComparison.OrdinalIgnoreCase)
+            || operation.Equals("getConnectSource", StringComparison.OrdinalIgnoreCase);
     }
 
     public static SensitiveOperationKind Classify(string? operation, string? type)
@@ -32,6 +36,14 @@ public static class SensitiveOperationClassifier
             return SensitiveOperationKind.CodeCreation;
         }
 
+        if (operation.Equals("deleteCmdProcessor", StringComparison.OrdinalIgnoreCase) ||
+            operation.Equals("deleteConnect", StringComparison.OrdinalIgnoreCase) ||
+            operation.Equals("getCmdProcessorSource", StringComparison.OrdinalIgnoreCase) ||
+            operation.Equals("getConnectSource", StringComparison.OrdinalIgnoreCase))
+        {
+            return SensitiveOperationKind.ProcessorOperation;
+        }
+
         if (operation.Equals("processorCommand", StringComparison.OrdinalIgnoreCase))
         {
             var normalizedType = (type ?? string.Empty).Trim();
@@ -44,6 +56,7 @@ public static class SensitiveOperationClassifier
             {
                 return SensitiveOperationKind.Metasploit;
             }
+            return SensitiveOperationKind.ProcessorOperation;
         }
 
         return SensitiveOperationKind.NotSensitive;
@@ -94,6 +107,7 @@ public static class SensitiveOperationDisplay
         SensitiveOperationKind.Nmap => "Nmap scan / command",
         SensitiveOperationKind.Metasploit => "Metasploit command",
         SensitiveOperationKind.CodeCreation => "C# code creation",
+        SensitiveOperationKind.ProcessorOperation => "Processor command / operation",
         _ => "Operation"
     };
 

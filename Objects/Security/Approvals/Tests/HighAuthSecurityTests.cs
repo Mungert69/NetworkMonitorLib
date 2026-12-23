@@ -157,7 +157,8 @@ public class HighAuthSecurityTests
             var result = await client.CheckAsync(new SensitiveOperationRequest
             {
                 Operation = "processorCommand",
-                Type = "Nmap"
+                Type = "Nmap",
+                RequestingUserId = "owner-1"
             });
 
             Assert.Equal(SenderAuthenticationResult.Authenticated, result);
@@ -200,10 +201,57 @@ public class HighAuthSecurityTests
             var result = await client.CheckAsync(new SensitiveOperationRequest
             {
                 Operation = "processorCommand",
-                Type = "Nmap"
+                Type = "Nmap",
+                RequestingUserId = "owner-1"
             });
 
             Assert.Equal(SenderAuthenticationResult.Rejected, result);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public async Task HighSenderAuthenticationVerifier_MatchesActiveLocalSessionByOwnerUser()
+    {
+        var time = new FixedTimeProvider(DateTimeOffset.Parse("2026-12-23T20:00:00Z"));
+        var local = new InMemoryLocalChatTrustService(time);
+        local.ActivateHighSession();
+
+        using var brokerKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var (config, dir) = await CreateConfigAsync();
+        try
+        {
+            config.Owner = "owner-1";
+            var settings = new SecuritySettings { Level = SecurityLevel.High };
+            var client = new BrokerAgentClient(
+                new StaticSecurityStore(settings),
+                new BrokerAgentIdentity(Path.Combine(dir, "agent-key.pem"), NullLogger.Instance),
+                config,
+                NullLogger<BrokerAgentClient>.Instance,
+                new HttpClient(new FakeBrokerHandler(brokerKey)));
+            var verifier = new HighSenderAuthenticationVerifier(
+                local,
+                new BrokerSenderAuthenticationVerifier(client),
+                config);
+
+            var matching = await verifier.AuthenticateAsync(new SensitiveOperationRequest
+            {
+                Operation = "processorCommand",
+                Type = "Nmap",
+                RequestingUserId = "owner-1"
+            });
+            Assert.Equal(SenderAuthenticationResult.Authenticated, matching);
+
+            var otherUser = await verifier.AuthenticateAsync(new SensitiveOperationRequest
+            {
+                Operation = "processorCommand",
+                Type = "Nmap",
+                RequestingUserId = "other-user"
+            });
+            Assert.Equal(SenderAuthenticationResult.NotAvailable, otherUser);
         }
         finally
         {
@@ -223,6 +271,7 @@ public class HighAuthSecurityTests
         var (config, dir) = await CreateConfigAsync();
         try
         {
+            config.Owner = "owner-1";
             var settings = new SecuritySettings { Level = SecurityLevel.High }; // no broker configured
             var client = new BrokerAgentClient(
                 new StaticSecurityStore(settings),
@@ -230,13 +279,14 @@ public class HighAuthSecurityTests
                 config,
                 NullLogger<BrokerAgentClient>.Instance,
                 new HttpClient(new FakeBrokerHandler(brokerKey)));
-            var verifier = new HighSenderAuthenticationVerifier(local, new BrokerSenderAuthenticationVerifier(client));
+            var verifier = new HighSenderAuthenticationVerifier(local, new BrokerSenderAuthenticationVerifier(client), config);
 
             var result = await verifier.AuthenticateAsync(new SensitiveOperationRequest
             {
                 Operation = "processorCommand",
                 Type = "Nmap",
-                RequestSessionId = "local-chat_owner-1"
+                RequestSessionId = "local-chat_owner-1",
+                RequestingUserId = "owner-1"
             });
 
             Assert.Equal(SenderAuthenticationResult.Authenticated, result);

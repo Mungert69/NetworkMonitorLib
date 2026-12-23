@@ -126,10 +126,15 @@ public static class SecurityPolicyEvaluator
             if (string.IsNullOrWhiteSpace(rule.Operation)) continue;
             if (!rule.Operation.Equals(operation, StringComparison.OrdinalIgnoreCase)) continue;
 
+            if (rule.ExpiresAt.HasValue && rule.ExpiresAt.Value <= now) continue;
+
+            if (rule.Scope == ApprovalScope.AllTypes)
+            {
+                return rule;
+            }
+
             var ruleType = SensitiveOperationClassifier.NormalizeType(rule.Operation, rule.Type);
             if (!ruleType.Equals(type, StringComparison.OrdinalIgnoreCase)) continue;
-
-            if (rule.ExpiresAt.HasValue && rule.ExpiresAt.Value <= now) continue;
 
             if (rule.Scope == ApprovalScope.Type)
             {

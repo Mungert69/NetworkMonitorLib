@@ -6,13 +6,15 @@ public enum SecurityLevel
 {
     None = 0,
     Medium = 1,
-    High = 2
+    High = 2,
+    Extreme = 3
 }
 
 public enum ApprovalScope
 {
     Exact = 0,
-    Type = 1
+    Type = 1,
+    AllTypes = 2
 }
 
 public enum DefaultApprovalScope
@@ -35,7 +37,8 @@ public enum SensitiveOperationKind
     NotSensitive = 0,
     Nmap = 1,
     Metasploit = 2,
-    CodeCreation = 3
+    CodeCreation = 3,
+    ProcessorOperation = 4
 }
 
 public enum SenderAuthenticationResult
@@ -115,6 +118,7 @@ public sealed class SensitiveOperationRequest
     public string? AgentId { get; set; }
     public string? MessageId { get; set; }
     public string RequestSessionId { get; set; } = string.Empty;
+    public string RequestingUserId { get; set; } = string.Empty;
 }
 
 public sealed class ApprovalPromptRequest
