@@ -128,6 +128,14 @@ public sealed class BrokerAgentClient : IBrokerAgentRegistrationService
     public async Task RegisterIfConfiguredAsync(string? bearerToken = null, CancellationToken cancellationToken = default)
     {
         var settings = await _store.GetAsync(cancellationToken).ConfigureAwait(false);
+        if (settings.Level != SecurityLevel.High && settings.Level != SecurityLevel.Extreme)
+        {
+            _logger.LogDebug(
+                "Broker agent registration skipped because Security:Level is {Level}.",
+                settings.Level);
+            return;
+        }
+
         var high = settings.HighAuth;
         if (high == null || string.IsNullOrWhiteSpace(high.BrokerUrl))
         {
