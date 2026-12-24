@@ -7,10 +7,12 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 $LOG_FILE = Join-Path $PSScriptRoot 'script_debug.log'
 "Script started at $(Get-Date)" | Out-File -FilePath $LOG_FILE -Encoding utf8
 
-# Function to log messages
+# Function to log messages to both the log file and the console
 function Log {
     param ([string]$message)
-    "$(Get-Date): $message" | Out-File -FilePath $LOG_FILE -Append -Encoding utf8
+    $line = "$(Get-Date): $message"
+    $line | Out-File -FilePath $LOG_FILE -Append -Encoding utf8
+    Write-Host $line
 }
 
 # Publish NetworkMonitor for win-x64
@@ -24,10 +26,19 @@ if (!(Test-Path $projectPath)) {
 
 # Run dotnet publish and stop if it fails to avoid copying stale files
 Log "Running: dotnet publish \"$projectPath\" -c Release -r win-x64 --self-contained true"
-$publishOutput = & dotnet publish "$projectPath" -c Release -r win-x64 --self-contained true 2>&1
-$publishOutput | Out-File -Append $LOG_FILE
-if ($LASTEXITCODE -ne 0) {
-    Log "ERROR: dotnet publish failed with exit code $LASTEXITCODE"
+# PowerShell 5.1 turns redirected native stderr into terminating errors when
+# ErrorActionPreference is Stop; pause that for native commands and check exit codes.
+$previousErrorActionPreference = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+try {
+    $publishOutput = & dotnet publish "$projectPath" -c Release -r win-x64 --self-contained true 2>&1
+    $publishExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+}
+$publishOutput | Out-String | Out-File -Append -Encoding utf8 $LOG_FILE
+if ($publishExitCode -ne 0) {
+    Log "ERROR: dotnet publish failed with exit code $publishExitCode"
     Log "Publish output: $publishOutput"
     exit 1
 }
@@ -53,7 +64,7 @@ $windowsSourcePath = Join-Path $PSScriptRoot "bin\Release\$targetFramework\win-x
 if (!(Test-Path $windowsSourcePath)) {
     $fallback = Get-ChildItem -Path (Join-Path $PSScriptRoot 'bin\Release') -Directory -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -match '\\win-x64\\publish$' } |
-        Sort-Object FullName -Descending |
+        Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
 
     if ($fallback) {
@@ -86,17 +97,25 @@ foreach ($dest in $windowsDestinations) {
     }
 
     Log "Copying files to $dest"
+    $copiedCount = 0
     foreach ($file in $filesToCopy) {
-        $matches = Get-ChildItem -Path $windowsSourcePath -Filter $file -File -ErrorAction SilentlyContinue
-        if ($matches) {
-            foreach ($match in $matches) {
+        $matchedFiles = Get-ChildItem -Path $windowsSourcePath -Filter $file -File -ErrorAction SilentlyContinue
+        if ($matchedFiles) {
+            foreach ($match in $matchedFiles) {
                 Copy-Item -Path $match.FullName -Destination $dest -Force -ErrorAction Stop
+                $copiedCount++
                 Log "Copied: $($match.Name) to $dest"
             }
         } else {
             Log "WARNING: File pattern not found: $file"
         }
     }
+
+    if ($copiedCount -eq 0) {
+        Log "ERROR: No files were copied from '$windowsSourcePath' to '$dest'"
+        exit 1
+    }
+    Log "Copied $copiedCount files to $dest"
 
     $targetFile = "System.IO.Compression.Native.dll"
     $filePath = Join-Path -Path $dest -ChildPath $targetFile
@@ -116,10 +135,16 @@ if (!(Test-Path $manifestScript)) {
 foreach ($dest in $windowsDestinations) {
     Log "Running create-manifest for $dest using $manifestScript"
     Push-Location $dest
-    $manifestOutput = powershell -ExecutionPolicy Bypass -File $manifestScript 2>&1
-    $manifestExitCode = $LASTEXITCODE
-    Pop-Location
-    $manifestOutput | Out-File -Append $LOG_FILE
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $manifestOutput = powershell -ExecutionPolicy Bypass -File $manifestScript 2>&1
+        $manifestExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+        Pop-Location
+    }
+    $manifestOutput | Out-String | Out-File -Append -Encoding utf8 $LOG_FILE
     if ($manifestExitCode -ne 0) {
         Log "ERROR: Manifest generation failed for '$dest' with exit code $manifestExitCode"
         exit 1
@@ -128,4 +153,5 @@ foreach ($dest in $windowsDestinations) {
 }
 
 Log "Script completed successfully"
-"Script completed successfully. Check $LOG_FILE for details." | Out-File -Append $LOG_FILE
+"Script completed successfully. Check $LOG_FILE for details." | Out-File -Append -Encoding utf8 $LOG_FILE
+Write-Host "Script completed successfully. Check $LOG_FILE for details."
