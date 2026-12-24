@@ -208,13 +208,15 @@ namespace NetworkMonitor.Connection
             }
 
             var refs = new Dictionary<string, MetadataReference>(StringComparer.OrdinalIgnoreCase);
-            var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
-
-            AddReference(Path.Combine(runtimeDir, "System.Private.CoreLib.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Runtime.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Linq.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Collections.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Net.Http.dll"), refs);
+            var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+            if (!string.IsNullOrEmpty(runtimeDir))
+            {
+                AddReference(Path.Combine(runtimeDir, "System.Private.CoreLib.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Runtime.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Linq.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Collections.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Net.Http.dll"), refs);
+            }
 
             AddReference(typeof(NetConnect).Assembly.Location, refs);
             AddReference(typeof(IRabbitRepo).Assembly.Location, refs);
@@ -240,9 +242,9 @@ namespace NetworkMonitor.Connection
             return _cachedReferences;
         }
 
-        private static void AddReference(string filePath, Dictionary<string, MetadataReference> refs)
+        private static void AddReference(string? filePath, Dictionary<string, MetadataReference> refs)
         {
-            if (!File.Exists(filePath)) return;
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return;
             var fileName = Path.GetFileName(filePath);
             if (!refs.ContainsKey(fileName))
             {
