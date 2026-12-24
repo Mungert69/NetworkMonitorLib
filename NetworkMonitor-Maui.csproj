@@ -12,31 +12,31 @@
     <ItemGroup>
         <PackageReference Include="DotNetEnv" Version="3.2.0" />
         <PackageReference Include="FluentFTP" Version="55.1.0" />
-        <PackageReference Include="Markdig" Version="1.6.0" />
+        <PackageReference Include="Markdig" Version="1.8.0" />
 
-        <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+        <PackageReference Include="HtmlAgilityPack" Version="1.13.2" />
         <PackageReference Include="Betalgo.Ranul.OpenAI" Version="9.2.6" />
-        <PackageReference Include="MessagePack" Version="4.0.0" />
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.0" />
+        <PackageReference Include="MessagePack" Version="4.1.2" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.1" />
         <PackageReference Include="Nanoid" Version="3.1.0" />
-        <PackageReference Include="PuppeteerSharp" Version="26.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
+        <PackageReference Include="PuppeteerSharp" Version="26.3.0" />
+        <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
         <PackageReference Include="bouncycastle.cryptography" Version="2.7.0" />
         <PackageReference Include="MetroLog.Net6" Version="2.1.0" />
         <!-- Pins a patched Microsoft.Bcl.Cryptography; Microsoft.IdentityModel.Tokens
              only requests >= 10.0.2, which is flagged by NuGet audit (CVE-2026-128145). -->
         <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
-        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
-        <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.26.0" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
+        <PackageReference Include="RabbitMQ.Client" Version="7.3.1" />
         <PackageReference Include="RestSharp" Version="114.1.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
-        <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+        <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.1" />
         <PackageReference Include="Nito.AsyncEx" Version="5.1.2" />
 
     </ItemGroup>
@@ -47,7 +47,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
         <PackageReference Include="Moq" Version="4.21.0" />
     </ItemGroup>
 
