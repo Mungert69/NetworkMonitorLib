@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.CodeAnalysis.CSharp;
@@ -146,5 +148,46 @@ public class DynamicConnectStatusTests
         Assert.False(result.Success);
         Assert.Contains("StatusLabels", result.Message);
         Assert.DoesNotContain("Generated", provider.ConnectTypes);
+    }
+
+    [Fact]
+    public void PackagedDeployment_ResolvesReferencesFromCommandPathDlls()
+    {
+        var directory = Directory.CreateTempSubdirectory("nm-connect-refs-");
+        try
+        {
+            var dlls = Directory.CreateDirectory(Path.Combine(directory.FullName, "dlls"));
+            var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "System.Private.CoreLib.dll", "System.Runtime.dll", "System.Linq.dll",
+                "System.Collections.dll", "System.Net.Http.dll"
+            };
+            var trusted = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))?
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+            foreach (var path in trusted.Where(path => wanted.Contains(Path.GetFileName(path))))
+            {
+                File.Copy(path, Path.Combine(dlls.FullName, Path.GetFileName(path)), overwrite: true);
+            }
+            foreach (var assemblyType in new[] { typeof(NetConnect), typeof(ILogger) })
+            {
+                var location = assemblyType.Assembly.Location;
+                Assert.False(string.IsNullOrWhiteSpace(location));
+                File.Copy(location, Path.Combine(dlls.FullName, Path.GetFileName(location)), overwrite: true);
+            }
+
+            var config = new NetConnectConfig(new ConfigurationBuilder().Build(), "", "")
+                { CommandPath = directory.FullName };
+            var compiler = new ConnectCompiler(NullLoggerFactory.Instance, config, Mock.Of<IRabbitRepo>(), null, null);
+            // Android assemblies are loaded from the bundle and report no filesystem Location.
+            var references = compiler.BuildMetadataReferences("", Array.Empty<string?>());
+            Assert.NotEmpty(references);
+            var compiledType = compiler.CompileAndGetType(Source(Labels, "ProcessStatus(\"Available\", 5, \"ok\");"),
+                "NetworkMonitor.Connection.GeneratedConnect");
+            Assert.NotNull(compiledType);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
     }
 }

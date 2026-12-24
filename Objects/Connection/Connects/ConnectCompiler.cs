@@ -207,18 +207,42 @@ namespace NetworkMonitor.Connection
                 return _cachedReferences;
             }
 
+            _cachedReferences = BuildMetadataReferences(
+                typeof(object).Assembly.Location,
+                new[]
+                {
+                    typeof(NetConnect).Assembly.Location,
+                    typeof(IRabbitRepo).Assembly.Location,
+                    typeof(ILogger).Assembly.Location
+                });
+            return _cachedReferences;
+        }
+
+        internal List<MetadataReference> BuildMetadataReferences(string? coreAssemblyLocation, IEnumerable<string?> assemblyLocations)
+        {
             var refs = new Dictionary<string, MetadataReference>(StringComparer.OrdinalIgnoreCase);
-            var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 
-            AddReference(Path.Combine(runtimeDir, "System.Private.CoreLib.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Runtime.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Linq.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Collections.dll"), refs);
-            AddReference(Path.Combine(runtimeDir, "System.Net.Http.dll"), refs);
+            // Packaged platforms such as Android bundle assemblies without a filesystem Location.
+            // In that case fall back to the runtime reference DLLs copied under CommandPath/dlls.
+            var runtimeDir = string.IsNullOrWhiteSpace(coreAssemblyLocation)
+                ? null
+                : Path.GetDirectoryName(coreAssemblyLocation);
+            if (!string.IsNullOrWhiteSpace(runtimeDir))
+            {
+                AddReference(Path.Combine(runtimeDir, "System.Private.CoreLib.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Runtime.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Linq.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Collections.dll"), refs);
+                AddReference(Path.Combine(runtimeDir, "System.Net.Http.dll"), refs);
+            }
 
-            AddReference(typeof(NetConnect).Assembly.Location, refs);
-            AddReference(typeof(IRabbitRepo).Assembly.Location, refs);
-            AddReference(typeof(ILogger).Assembly.Location, refs);
+            foreach (var assemblyLocation in assemblyLocations)
+            {
+                if (!string.IsNullOrWhiteSpace(assemblyLocation))
+                {
+                    AddReference(assemblyLocation, refs);
+                }
+            }
 
             try
             {
@@ -236,13 +260,12 @@ namespace NetworkMonitor.Connection
                 _logger.LogWarning("Failed to load additional DLLs: {Message}", ex.Message);
             }
 
-            _cachedReferences = refs.Values.ToList();
-            return _cachedReferences;
+            return refs.Values.ToList();
         }
 
-        private static void AddReference(string filePath, Dictionary<string, MetadataReference> refs)
+        private static void AddReference(string? filePath, Dictionary<string, MetadataReference> refs)
         {
-            if (!File.Exists(filePath)) return;
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return;
             var fileName = Path.GetFileName(filePath);
             if (!refs.ContainsKey(fileName))
             {
