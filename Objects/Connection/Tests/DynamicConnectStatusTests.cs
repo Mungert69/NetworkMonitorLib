@@ -16,10 +16,15 @@ using Xunit;
 
 namespace NetworkMonitorLib.Tests.Objects.Connection;
 
-public class DynamicConnectStatusTests
+public class DynamicConnectStatusTests : IDisposable
 {
-    private static NetConnectConfig Config() => new(new ConfigurationBuilder().Build(), "", "");
-    private static ConnectCompiler Compiler() => new(NullLoggerFactory.Instance,
+    private readonly TestReferenceDirectory _references = new();
+
+    public void Dispose() => _references.Dispose();
+
+    private NetConnectConfig Config() => new(new ConfigurationBuilder().Build(), "", "")
+        { CommandPath = _references.CommandPath };
+    private ConnectCompiler Compiler() => new(NullLoggerFactory.Instance,
         Config(), Mock.Of<IRabbitRepo>(), null, null);
 
     private static string Source(string declaration, string body, string construction = "") => $$"""
@@ -178,9 +183,6 @@ public class DynamicConnectStatusTests
             var config = new NetConnectConfig(new ConfigurationBuilder().Build(), "", "")
                 { CommandPath = directory.FullName };
             var compiler = new ConnectCompiler(NullLoggerFactory.Instance, config, Mock.Of<IRabbitRepo>(), null, null);
-            // Android assemblies are loaded from the bundle and report no filesystem Location.
-            var references = compiler.BuildMetadataReferences("", Array.Empty<string?>());
-            Assert.NotEmpty(references);
             var compiledType = compiler.CompileAndGetType(Source(Labels, "ProcessStatus(\"Available\", 5, \"ok\");"),
                 "NetworkMonitor.Connection.GeneratedConnect");
             Assert.NotNull(compiledType);

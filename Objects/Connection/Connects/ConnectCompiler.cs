@@ -207,70 +207,8 @@ namespace NetworkMonitor.Connection
                 return _cachedReferences;
             }
 
-            _cachedReferences = BuildMetadataReferences(
-                typeof(object).Assembly.Location,
-                new[]
-                {
-                    typeof(NetConnect).Assembly.Location,
-                    typeof(IRabbitRepo).Assembly.Location,
-                    typeof(ILogger).Assembly.Location
-                });
+            _cachedReferences = DynamicAssemblyReferences.Load(_netConfig, _logger);
             return _cachedReferences;
-        }
-
-        internal List<MetadataReference> BuildMetadataReferences(string? coreAssemblyLocation, IEnumerable<string?> assemblyLocations)
-        {
-            var refs = new Dictionary<string, MetadataReference>(StringComparer.OrdinalIgnoreCase);
-
-            // Packaged platforms such as Android bundle assemblies without a filesystem Location.
-            // In that case fall back to the runtime reference DLLs copied under CommandPath/dlls.
-            var runtimeDir = string.IsNullOrWhiteSpace(coreAssemblyLocation)
-                ? null
-                : Path.GetDirectoryName(coreAssemblyLocation);
-            if (!string.IsNullOrWhiteSpace(runtimeDir))
-            {
-                AddReference(Path.Combine(runtimeDir, "System.Private.CoreLib.dll"), refs);
-                AddReference(Path.Combine(runtimeDir, "System.Runtime.dll"), refs);
-                AddReference(Path.Combine(runtimeDir, "System.Linq.dll"), refs);
-                AddReference(Path.Combine(runtimeDir, "System.Collections.dll"), refs);
-                AddReference(Path.Combine(runtimeDir, "System.Net.Http.dll"), refs);
-            }
-
-            foreach (var assemblyLocation in assemblyLocations)
-            {
-                if (!string.IsNullOrWhiteSpace(assemblyLocation))
-                {
-                    AddReference(assemblyLocation, refs);
-                }
-            }
-
-            try
-            {
-                string additionalDllsPath = Path.Combine(_netConfig.CommandPath ?? string.Empty, "dlls");
-                if (Directory.Exists(additionalDllsPath))
-                {
-                    foreach (var file in Directory.GetFiles(additionalDllsPath, "*.dll"))
-                    {
-                        AddReference(file, refs);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning("Failed to load additional DLLs: {Message}", ex.Message);
-            }
-
-            return refs.Values.ToList();
-        }
-
-        private static void AddReference(string? filePath, Dictionary<string, MetadataReference> refs)
-        {
-            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return;
-            var fileName = Path.GetFileName(filePath);
-            if (!refs.ContainsKey(fileName))
-            {
-                refs[fileName] = MetadataReference.CreateFromFile(filePath);
-            }
         }
     }
 }

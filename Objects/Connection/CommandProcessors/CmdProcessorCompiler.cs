@@ -493,51 +493,8 @@ public class CmdProcessorCompiler
             return _cachedReferences;
         }
 
-        var uniqueReferences = new Dictionary<string, MetadataReference>(StringComparer.OrdinalIgnoreCase);
-
-        try
-        {
-            string additionalDllsPath = Path.Combine(_netConfig.CommandPath ?? string.Empty, "dlls");
-            if (Directory.Exists(additionalDllsPath))
-            {
-                _logger.LogInformation($"Loading additional DLLs from: {additionalDllsPath}");
-                foreach (var file in Directory.GetFiles(additionalDllsPath, "*.dll"))
-                {
-                    AddReference(file, uniqueReferences);
-                }
-            }
-            else _logger.LogWarning($"Failed to load additional DLLs : {additionalDllsPath} dir not found");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning($"Failed to load additional DLLs: {ex.Message}");
-        }
-
-        _cachedReferences = uniqueReferences.Values.ToList();
-        _logger.LogInformation($"Total unique metadata references loaded: {_cachedReferences.Count}");
+        _cachedReferences = DynamicAssemblyReferences.Load(_netConfig, _logger);
         return _cachedReferences;
-    }
-
-    private void AddReference(string filePath, Dictionary<string, MetadataReference> uniqueReferences)
-    {
-        try
-        {
-            var fileName = Path.GetFileName(filePath);
-            if (!uniqueReferences.ContainsKey(fileName))
-            {
-                var reference = MetadataReference.CreateFromFile(filePath);
-                uniqueReferences[fileName] = reference;
-                _logger.LogInformation($"Added reference: {filePath} (FileName: {fileName})");
-            }
-            else
-            {
-                _logger.LogDebug($"Skipped duplicate reference: {filePath} (FileName: {fileName})");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning($"Failed to load reference from {filePath}: {ex.Message}");
-        }
     }
 
     private async Task<string> LoadSourceCode(string filePath)

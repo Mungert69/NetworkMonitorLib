@@ -20,8 +20,9 @@ public class EndpointMeasurementTests
     [Fact]
     public async Task Compiled_custom_connect_publishes_general_and_subtype_definitions()
     {
+        using var references = new TestReferenceDirectory();
         var config = new NetConnectConfig(new ConfigurationBuilder().Build(), "", "")
-            { AuthKey = "test-auth-key", CommandPath = "" };
+            { AuthKey = "test-auth-key", CommandPath = references.CommandPath };
         await config.SetAppIDAsync("owner-agent");
         ProcessorDataObj? publication = null;
         var repo = new Mock<IRabbitRepo>();
@@ -64,8 +65,9 @@ public class EndpointMeasurementTests
         var directory = Directory.CreateTempSubdirectory("nm-measurement-tests-");
         try
         {
+            using var references = new TestReferenceDirectory(directory.FullName);
             var config = new NetConnectConfig(new ConfigurationBuilder().Build(), "", "")
-                { AuthKey = "test-auth-key", CommandPath = directory.FullName };
+                { AuthKey = "test-auth-key", CommandPath = references.CommandPath };
             await config.SetAppIDAsync("owner-agent");
             var boot = new TaskCompletionSource<ProcessorDataObj>(TaskCreationOptions.RunContinuationsAsynchronously);
             var repo = new Mock<IRabbitRepo>();
@@ -104,8 +106,9 @@ public class EndpointMeasurementTests
     [Fact]
     public async Task Provider_advertises_dynamic_definition_once_per_trigger_and_deletes_it_from_snapshot()
     {
+        using var references = new TestReferenceDirectory();
         var config = new NetConnectConfig(new ConfigurationBuilder().Build(), "", "")
-            { AuthKey = "test-auth-key", CommandPath = "" };
+            { AuthKey = "test-auth-key", CommandPath = references.CommandPath };
         await config.SetAppIDAsync("owner-agent");
         var publications = new List<ProcessorDataObj>();
         var repo = new Mock<IRabbitRepo>();
