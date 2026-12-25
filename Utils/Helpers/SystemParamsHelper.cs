@@ -539,7 +539,6 @@ namespace NetworkMonitor.Utils.Helpers
             mlParams.LlmNoInitMessage = _config.GetValue<bool?>("LlmNoInitMessage") ?? false;
             mlParams.LlmUseHF = _config.GetValue<bool?>("LlmUseHF") ?? false;
             mlParams.LlmReportProcess = _config.GetValue<bool?>("LlmReportProcess") ?? false;
-            mlParams.XmlFunctionParsing = _config.GetValue<bool?>("XmlFunctionParsing") ?? false;
             mlParams.LlmRunnerType = _config.GetValue<string>("LlmRunnerType") ?? "TurboLLM";
             mlParams.LlmHFModelVersion = _config.GetValue<string>("LlmHFModelVersion") ?? "";
             mlParams.AddSystemRag = _config.GetValue<bool?>("AddSystemRag") ?? false;

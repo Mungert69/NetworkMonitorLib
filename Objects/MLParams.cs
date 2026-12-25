@@ -58,7 +58,6 @@ public class MLParams
     private bool _llmUseToolRoleForFunctionResponses = true;
     private string _llmHFModelVersion;
     private bool _llmReportProcess = false;
-    private bool _xmlFunctionParsing = false;
     private string _embeddingModelDir = "stsb-bert-tiny-onnx";
     private int _embeddingModelVecDim = 128;
     private string _openSearchKey = "";
@@ -146,7 +145,6 @@ public class MLParams
     public bool LlmNoInitMessage { get => _llmNoInitMessage; set => _llmNoInitMessage = value; }
     public bool LlmReportProcess { get => _llmReportProcess; set => _llmReportProcess = value; }
     public string LlmRunnerType { get => _llmRunnerType; set => _llmRunnerType = value; }
-    public bool XmlFunctionParsing { get => _xmlFunctionParsing; set => _xmlFunctionParsing = value; }
     public string LlmHFModelID { get => _llmHFModelID; set => _llmHFModelID = value; }
     public string LlmHFKey { get => _llmHFKey; set => _llmHFKey = value; }
     public string LlmEmbedKey { get => _llmEmbedKey; set => _llmEmbedKey = value; }
